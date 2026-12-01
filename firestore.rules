@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Seul le compte propriétaire a accès, uniquement aux 4 collections.
+    match /{col}/{docId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == 'Pnp8n90UqJNdLYELhSerGcspgWU2'
+        && col in ['budgets', 'depenses', 'epargnes', 'reports'];
+    }
+  }
+}

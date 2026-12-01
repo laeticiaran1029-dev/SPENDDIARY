@@ -47,9 +47,16 @@ export function donneesBudget (date, montant) {
 export function donneesDepense ({ montant, description = '', categorie, date_depense }) {
   const date = dateIso(date_depense, 'date_depense')
 
+  if (typeof categorie !== 'string' || categorie.trim() === '') {
+    throw new TypeError('La catégorie est requise')
+  }
+  if (typeof description !== 'string') {
+    throw new TypeError('La description doit être un texte')
+  }
+
   return {
     montant: montantAr(montant),
-    description,
+    description: description.trim(),
     categorie,
     date_depense: date,
     id_budget: idBudgetPourDate(date),

@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import { connexionEmailMotDePasse, deconnexion, ecouterUtilisateur } from './services/auth.js'
+import { testConnexion } from './services/testConnexion.js'
 
 const email = ref('')
 const motDePasse = ref('')
@@ -44,6 +45,29 @@ async function connecter () {
   }
 }
 
+const modeDev = import.meta.env.DEV
+const resultatTest = ref('')
+const testEnCours = ref(false)
+
+async function tester () {
+  resultatTest.value = ''
+  testEnCours.value = true
+
+  try {
+    await testConnexion(etape => {
+      resultatTest.value = `Étape : ${etape}...`
+    })
+    resultatTest.value = 'Firestore OK : écriture et relecture réussies.'
+  } catch (error) {
+    console.error('Échec du test Firestore :', error)
+    resultatTest.value = error.code === 'permission-denied'
+      ? 'Accès refusé : vérifie les règles Firestore et l’UID.'
+      : error.message
+  } finally {
+    testEnCours.value = false
+  }
+}
+
 async function deconnecter () {
   erreur.value = ''
 
@@ -66,7 +90,13 @@ async function deconnecter () {
       <template v-else-if="utilisateur">
         <h1 id="auth-title">Connexion réussie</h1>
         <p class="description">Connecté avec {{ utilisateur.email }}</p>
-        <p class="notice">L’accès à Firestore sera configuré à l’étape suivante.</p>
+        <template v-if="modeDev">
+          <p class="notice">UID : {{ utilisateur.uid }}</p>
+          <button class="primary" type="button" :disabled="testEnCours" @click="tester">
+            {{ testEnCours ? 'Test en cours...' : 'Tester Firestore' }}
+          </button>
+          <p v-if="resultatTest" class="notice" role="status">{{ resultatTest }}</p>
+        </template>
         <button class="primary" type="button" @click="deconnecter">Se déconnecter</button>
       </template>
 
@@ -168,6 +198,8 @@ async function deconnecter () {
 }
 
 .primary {
+  display: block;
+  width: 100%;
   min-height: 44px;
   margin-top: 12px;
   border: 0;
