@@ -2,6 +2,8 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { connexionEmailMotDePasse, deconnexion, ecouterUtilisateur } from './services/auth.js'
 import { testConnexion } from './services/testConnexion.js'
+import { IonApp } from '@ionic/vue'
+import Dashboard from './views/Dashboard.vue'
 
 const email = ref('')
 const motDePasse = ref('')
@@ -81,24 +83,15 @@ async function deconnecter () {
 </script>
 
 <template>
-  <main class="auth-page">
+  <ion-app v-if="utilisateur">
+    <Dashboard @deconnexion="deconnecter" />
+  </ion-app>
+
+  <main v-else class="auth-page">
     <section class="auth-card" aria-labelledby="auth-title">
       <p class="brand">SpendDiary</p>
 
       <p v-if="chargement" role="status">Vérification de la session...</p>
-
-      <template v-else-if="utilisateur">
-        <h1 id="auth-title">Connexion réussie</h1>
-        <p class="description">Connecté avec {{ utilisateur.email }}</p>
-        <template v-if="modeDev">
-          <p class="notice">UID : {{ utilisateur.uid }}</p>
-          <button class="primary" type="button" :disabled="testEnCours" @click="tester">
-            {{ testEnCours ? 'Test en cours...' : 'Tester Firestore' }}
-          </button>
-          <p v-if="resultatTest" class="notice" role="status">{{ resultatTest }}</p>
-        </template>
-        <button class="primary" type="button" @click="deconnecter">Se déconnecter</button>
-      </template>
 
       <template v-else>
         <h1 id="auth-title">Connexion</h1>

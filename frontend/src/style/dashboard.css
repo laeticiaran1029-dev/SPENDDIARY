@@ -1,0 +1,56 @@
+ion-content {
+  text-align: left;
+}
+
+.date {
+  margin: 0 16px 8px;
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.reste {
+  font-weight: 700;
+}
+
+.erreur {
+  display: block;
+  margin: 8px 16px;
+}
+.cartes {
+  display: flex;
+}
+
+.cartes ion-card {
+  flex: 1;
+}
+
+.montant {
+  font-weight: 600;
+}
+
+ion-label h2 {
+  color: var(--ion-text-color);
+  font-family: inherit;
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+
+ion-fab-button {
+  font-size: 28px;
+}
+
+.erreur-depense {
+  display: block;
+  margin: 0 16px 16px;
+}
+
+.bouton-reste {
+  margin: 8px 16px;
+}
+
+.erreur-reste {
+  display: block;
+  margin: 12px 0;
+}
