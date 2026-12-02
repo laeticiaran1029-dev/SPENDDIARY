@@ -81,7 +81,9 @@ export function objectifHebdomadaire (budgets) {
     throw new TypeError('Les budgets doivent être fournis dans une liste')
   }
 
-  return sommeMontants(budgets.map(budget => objectif(budget.montant)), 'L’objectif hebdomadaire')
+  const avecBudget = budgets.filter(budget => budget.montant !== undefined)
+
+  return sommeMontants(avecBudget.map(budget => objectif(budget.montant)), 'L’objectif hebdomadaire')
 }
 
 export function epargneReelleSemaine (epargnes, lundi, dimanche) {
@@ -103,4 +105,39 @@ export function epargneReelleSemaine (epargnes, lundi, dimanche) {
     .map(epargne => montantEntier(epargne.montant, 'Le montant épargné'))
 
   return sommeMontants(montants, 'L’épargne réelle')
+}
+export function lendemain (date) {
+  const jour = new Date(`${idBudgetPourDate(date)}T12:00:00`)
+  jour.setDate(jour.getDate() + 1)
+
+  return iso(jour)
+}
+
+export function verifierRepartition (resteDisponible, report, epargne) {
+  const aReporter = montantEntier(report, 'Le montant à reporter')
+  const aEpargner = montantEntier(epargne, 'Le montant à épargner')
+  const totalDemande = aReporter + aEpargner
+
+  if (totalDemande === 0) {
+    throw new RangeError('Indiquez un montant à reporter ou à épargner')
+  }
+  if (totalDemande > resteDisponible) {
+    throw new RangeError(
+      `Le total (${totalDemande} Ar) dépasse le reste à répartir (${Math.max(resteDisponible, 0)} Ar)`,
+    )
+  }
+}
+
+export function epargneParDefaut (resteDisponible, report) {
+  return Math.max(resteDisponible - (Number(report) || 0), 0)
+}
+
+export function verifierDepense (resteDisponible, montant) {
+  const depense = montantEntier(montant, 'Le montant de la dépense', 1)
+
+  if (depense > resteDisponible) {
+    throw new RangeError(
+      `Cette dépense (${depense} Ar) dépasse le reste disponible (${Math.max(resteDisponible, 0)} Ar)`,
+    )
+  }
 }
