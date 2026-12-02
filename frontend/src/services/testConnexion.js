@@ -1,7 +1,7 @@
 // Test de développement : écrit, relit puis supprime des données dans Firestore.
-import { deleteDoc, doc } from 'firebase/firestore'
-import { db } from './firebase.js'
+import { deleteDoc } from 'firebase/firestore'
 import { COLLECTIONS } from './dataModel.js'
+import { documentDe } from './espace.js'
 import { budgetDu, budgetsSemaine, enregistrerBudget } from './budgets.js'
 import {
   ajouterDepense,
@@ -49,13 +49,13 @@ async function nettoyer () {
 
   for (const epargne of await historiqueEpargne()) {
     if (epargne.date_epargne === DATE_TEST && epargne.montant === 5000) {
-      await deleteDoc(doc(db, COLLECTIONS.epargnes, epargne.id))
+      await deleteDoc(documentDe(COLLECTIONS.epargnes, epargne.id))
     }
   }
 
   const budget = await budgetDu(DATE_TEST)
   if (budget && [50000, 60000].includes(budget.montant)) {
-    await deleteDoc(doc(db, COLLECTIONS.budgets, DATE_TEST))
+    await deleteDoc(documentDe(COLLECTIONS.budgets, DATE_TEST))
   }
 }
 

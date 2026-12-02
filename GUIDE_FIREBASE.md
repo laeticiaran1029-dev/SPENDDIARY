@@ -56,40 +56,45 @@ Il n'y a ni table ni fichier SQL à créer.
 
 Une collection apparaît automatiquement à l'écriture de son premier document.
 
-## 3. Créer le compte de connexion
+## 3. Activer les méthodes de connexion
+
+L'application permet de **s'inscrire** et de **se connecter** avec une adresse e-mail ou avec Google. Les comptes se créent depuis l'écran de connexion : il n'y a plus de compte à créer à la main.
 
 1. Dans la barre de gauche, ouvrir **Authentication** (icône des deux personnes).
 2. Cliquer sur **Commencer** si le bouton est affiché.
-3. Onglet **Méthode de connexion** : activer **Adresse e-mail/Mot de passe**, puis enregistrer. Le lien par e-mail n'est pas nécessaire.
-4. Onglet **Utilisateurs** : cliquer sur **Ajouter un utilisateur**.
-5. Saisir une adresse e-mail et un mot de passe. Garder le mot de passe pour soi : il ne doit jamais être écrit dans le code ni envoyé sur Git.
-6. Copier l'**ID utilisateur (UID)** de ce compte, avec l'icône de copie.
+3. Onglet **Méthode de connexion**, puis **Ajouter un fournisseur** :
+   - **Adresse e-mail/Mot de passe** : activer, puis enregistrer. Le lien par e-mail n'est pas nécessaire.
+   - **Google** : activer, choisir une adresse e-mail d'assistance pour le projet, puis enregistrer.
+4. Onglet **Paramètres**, puis **Domaines autorisés** : `localhost` doit y figurer. Pour un site publié, ajouter son domaine.
+
+Les mots de passe ne doivent jamais être écrits dans le code ni envoyés sur Git.
 
 ## 4. Publier les règles de sécurité
+
+Chaque compte a son propre espace dans la base : `utilisateurs/{identifiant du compte}/budgets`, `depenses`, `epargnes` et `reports`. Une personne ne peut lire ni écrire que dans son espace.
 
 1. Ouvrir **Firestore**, puis l'onglet **Règles**.
 2. Effacer tout le contenu.
 3. Coller la règle ci-dessous.
-4. Remplacer `UID_DU_PROPRIETAIRE` par l'UID copié à l'étape 3. Garder les apostrophes.
-5. Cliquer sur **Publier**.
+4. Cliquer sur **Publier**.
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Seul le compte propriétaire a accès, uniquement aux 4 collections.
-    match /{col}/{docId} {
+    // Chaque compte n'a accès qu'à son propre espace : utilisateurs/{uid}/...
+    match /utilisateurs/{uid}/{col}/{docId} {
       allow read, write: if request.auth != null
-        && request.auth.uid == 'UID_DU_PROPRIETAIRE'
+        && request.auth.uid == uid
         && col in ['budgets', 'depenses', 'epargnes', 'reports'];
     }
   }
 }
 ```
 
-La version du projet actuel, avec son UID, est dans le fichier `firestore.rules`. **Modifier ce fichier ne publie rien** : avec cette méthode manuelle, il faut coller son contenu dans la console.
+Cette règle est aussi dans le fichier `firestore.rules`. **Modifier ce fichier ne publie rien** : avec cette méthode manuelle, il faut coller son contenu dans la console. Aucun UID n'est à recopier.
 
-Ne pas retirer les conditions `request.auth`, sinon la base ne serait plus réservée à ce compte.
+Ne pas retirer les conditions `request.auth`, sinon la base ne serait plus protégée.
 
 ## 5. Installer le projet
 
@@ -157,32 +162,38 @@ npm run dev
 ```
 
 1. Ouvrir l'adresse affichée, en général <http://localhost:5173>.
-2. Se connecter avec le compte de l'étape 3.
-3. L'écran **Connexion réussie** doit apparaître.
+2. Sur l'écran de connexion, cliquer sur **S'inscrire** pour créer un compte avec une adresse e-mail, ou sur **Continuer avec Google**.
+3. Le Dashboard doit apparaître avec « Bonjour, » suivi du prénom.
 
-Laisser le terminal ouvert. `Ctrl+C` arrête le serveur.
+Pour se déconnecter, utiliser **Déconnexion** en haut à droite de l'Accueil. Laisser le terminal ouvert : `Ctrl+C` arrête le serveur.
 
 ## 8. Tester Firestore
 
-1. Sur l'écran connecté, vérifier que l'UID affiché est le même que celui de la règle.
-2. Cliquer sur **Tester Firestore**.
-3. Attendre le message **« Firestore OK : écriture et relecture réussies. »**
+Le bouton « Tester Firestore » n'est plus dans l'écran. Le test reste disponible depuis la console du navigateur (**F12**, onglet **Console**), une fois connecté :
 
-Le test porte sur les budgets, les dépenses et l'épargne, à la date du `2000-01-01`. Il supprime ensuite ses données : il est donc normal de ne rien voir de nouveau dans la base. Le bouton et l'UID n'apparaissent qu'en mode développement.
+```js
+const { testConnexion } = await import('/src/services/testConnexion.js')
+await testConnexion(etape => console.log(etape))
+console.log('Firestore OK')
+```
+
+Le test porte sur les budgets, les dépenses et l'épargne, à la date du `2000-01-01`, dans l'espace du compte connecté. Il supprime ensuite ses données : il est donc normal de ne rien voir de nouveau dans la base.
 
 ## 9. Ajouter un budget et une dépense
 
-L'application n'a pas encore de formulaire relié à Firestore. On utilise la console **du navigateur**.
+Dans l'application : saisir le budget du jour sur l'Accueil, utiliser **+ Argent reçu** pour en ajouter, et le bouton **+** de la barre du bas pour une dépense.
+
+Pour aller plus vite, on peut aussi utiliser la console **du navigateur** :
 
 1. Sur la page de l'application (`localhost:5173`, et non le site Firebase), rester connecté.
 2. Appuyer sur **F12**, puis ouvrir l'onglet **Console**.
 3. Coller le code ci-dessous, puis appuyer sur **Entrée**. Si Chrome bloque le collage, taper d'abord `allow pasting`. En général, ne coller dans cette console que du code que l'on comprend.
 
 ```js
-const { enregistrerBudget } = await import('/src/services/budgets.js')
+const { ajouterAuBudget } = await import('/src/services/budgets.js')
 const { ajouterDepense } = await import('/src/services/depenses.js')
 
-await enregistrerBudget('2026-12-01', 50000)
+await ajouterAuBudget('2026-12-01', 50000)
 await ajouterDepense({
   montant: 10000,
   description: 'Déjeuner',
@@ -193,13 +204,13 @@ await ajouterDepense({
 
 La console peut afficher `undefined` ou la référence du document créé : ce n'est pas une erreur.
 
-Relancer ce code garde un seul budget pour la date, mais **ajoute une nouvelle dépense** à chaque fois.
+Relancer ce code **ajoute 50 000 Ar au budget** et **une nouvelle dépense** à chaque fois.
 
 ## 10. Vérifier le résultat
 
 1. Revenir dans la console Firebase, ouvrir **Firestore**.
 2. Cliquer sur l'icône 🏠 pour revenir à la racine.
-3. Les collections `budgets` et `depenses` doivent apparaître.
+3. La collection `utilisateurs` doit apparaître. Ouvrir le document de votre compte (son identifiant est visible dans Authentication, colonne « ID utilisateur »), puis les sous-collections `budgets` et `depenses`.
 4. Cliquer sur `depenses`, puis sur le document. Il doit contenir :
 
 | Champ          | Valeur           | Type   |
@@ -214,7 +225,7 @@ Relancer ce code garde un seul budget pour la date, mais **ajoute une nouvelle d
 
 ## 11. Nettoyer les données d'essai
 
-- **Collection `test`** (reste d'un ancien essai, absente d'une nouvelle installation) : cliquer sur **⋮** à côté de son nom, puis **Supprimer la collection**.
+- **Anciennes collections à la racine** (`budgets`, `depenses`, `epargnes`, `reports`, `test`), créées avant que chaque compte ait son espace : l'application ne les lit plus. Cliquer sur **⋮** à côté de leur nom, puis **Supprimer la collection**. Ne pas toucher à `utilisateurs`.
 - **Budget et dépense d'exemple** : s'ils ne sont pas réels, les supprimer avec **⋮** sur chaque document pour ne pas fausser les totaux.
 
 Une suppression est définitive : vérifier le nom avant de confirmer.

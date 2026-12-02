@@ -1,5 +1,4 @@
 import {
-  collection,
   doc,
   getDocs,
   increment,
@@ -14,6 +13,7 @@ import { lendemain, resteARepartir, verifierRepartition } from './calculs.js'
 import { COLLECTIONS, donneesEpargne, donneesReport, idBudgetPourDate } from './dataModel.js'
 import { depensesDu, total } from './depenses.js'
 import { historiqueEpargne } from './epargne.js'
+import { collectionDe, documentDe } from './espace.js'
 
 export async function reporter (date, montant) {
   const jour = idBudgetPourDate(date)
@@ -23,14 +23,14 @@ export async function reporter (date, montant) {
   // Tout est écrit en une seule fois : si une étape échoue, rien n'est enregistré
   const batch = writeBatch(db)
 
-  batch.set(doc(collection(db, COLLECTIONS.reports)), report)
+  batch.set(doc(collectionDe(COLLECTIONS.reports)), report)
   batch.set(
-    doc(db, COLLECTIONS.budgets, jour),
+    documentDe(COLLECTIONS.budgets, jour),
     { report_envoye: increment(report.montant) },
     { merge: true },
   )
   batch.set(
-    doc(db, COLLECTIONS.budgets, demain),
+    documentDe(COLLECTIONS.budgets, demain),
     { date_budget: demain, report_recu: increment(report.montant) },
     { merge: true },
   )
@@ -44,7 +44,7 @@ const listeReports = snapshot =>
 export async function reportsRecus (date) {
   const jour = idBudgetPourDate(date)
   const requete = query(
-    collection(db, COLLECTIONS.reports),
+    collectionDe(COLLECTIONS.reports),
     where('date_destination', '==', jour),
   )
 
@@ -53,13 +53,12 @@ export async function reportsRecus (date) {
 
 export async function historiqueReports () {
   const requete = query(
-    collection(db, COLLECTIONS.reports),
+    collectionDe(COLLECTIONS.reports),
     orderBy('date_source', 'desc'),
   )
 
   return listeReports(await getDocs(requete))
 }
-
 
 export async function resteARepartirDu (date) {
   const jour = idBudgetPourDate(date)
@@ -86,21 +85,21 @@ export async function repartirReste (date, report, epargne) {
   const batch = writeBatch(db)
 
   if (report > 0) {
-    batch.set(doc(collection(db, COLLECTIONS.reports)), donneesReport(jour, demain, report))
+    batch.set(doc(collectionDe(COLLECTIONS.reports)), donneesReport(jour, demain, report))
     batch.set(
-      doc(db, COLLECTIONS.budgets, jour),
+      documentDe(COLLECTIONS.budgets, jour),
       { report_envoye: increment(report) },
       { merge: true },
     )
     batch.set(
-      doc(db, COLLECTIONS.budgets, demain),
+      documentDe(COLLECTIONS.budgets, demain),
       { date_budget: demain, report_recu: increment(report) },
       { merge: true },
     )
   }
 
   if (epargne > 0) {
-    batch.set(doc(collection(db, COLLECTIONS.epargnes)), donneesEpargne(epargne, jour))
+    batch.set(doc(collectionDe(COLLECTIONS.epargnes)), donneesEpargne(epargne, jour))
   }
 
   await batch.commit()

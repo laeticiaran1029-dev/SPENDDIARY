@@ -1,5 +1,11 @@
 /* Styles partagés par tous les écrans. Chargé une seule fois dans main.js. */
 
+/* Retire le cadre hérité du modèle Vite (voir style.css) */
+#app {
+  width: 100%;
+  border-inline: 0;
+}
+
 ion-content {
   --background: #ffffff;
   --padding-bottom: 110px;

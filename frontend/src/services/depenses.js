@@ -1,18 +1,16 @@
 import {
   addDoc,
-  collection,
   deleteDoc,
-  doc,
   getDocs,
   orderBy,
   query,
   updateDoc,
   where,
 } from 'firebase/firestore'
-import { db } from './firebase.js'
 import { COLLECTIONS, donneesDepense, idBudgetPourDate } from './dataModel.js'
+import { collectionDe, documentDe } from './espace.js'
 
-const depenses = collection(db, COLLECTIONS.depenses)
+const depenses = () => collectionDe(COLLECTIONS.depenses)
 const listeDepenses = snapshot =>
   snapshot.docs.map(document => ({ id: document.id, ...document.data() }))
 
@@ -21,11 +19,11 @@ function documentDepense (id) {
     throw new TypeError('L’identifiant de la dépense est requis')
   }
 
-  return doc(db, COLLECTIONS.depenses, id)
+  return documentDe(COLLECTIONS.depenses, id)
 }
 
 export async function ajouterDepense (depense) {
-  return addDoc(depenses, donneesDepense(depense))
+  return addDoc(depenses(), donneesDepense(depense))
 }
 
 export async function modifierDepense (id, depense) {
@@ -38,12 +36,12 @@ export async function supprimerDepense (id) {
 
 export async function depensesDu (date) {
   const dateValide = idBudgetPourDate(date)
-  const requete = query(depenses, where('date_depense', '==', dateValide))
+  const requete = query(depenses(), where('date_depense', '==', dateValide))
   return listeDepenses(await getDocs(requete))
 }
 
 export async function historique () {
-  const requete = query(depenses, orderBy('date_depense', 'desc'))
+  const requete = query(depenses(), orderBy('date_depense', 'desc'))
   return listeDepenses(await getDocs(requete))
 }
 

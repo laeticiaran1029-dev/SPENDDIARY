@@ -1,20 +1,11 @@
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  increment,
-  query,
-  setDoc,
-  where,
-} from 'firebase/firestore'
-import { db } from './firebase.js'
+import { getDoc, getDocs, increment, query, setDoc, where } from 'firebase/firestore'
 import { COLLECTIONS, donneesBudget, idBudgetPourDate } from './dataModel.js'
+import { collectionDe, documentDe } from './espace.js'
 
 export async function enregistrerBudget (date, montant) {
   const id = idBudgetPourDate(date)
   await setDoc(
-    doc(db, COLLECTIONS.budgets, id),
+    documentDe(COLLECTIONS.budgets, id),
     donneesBudget(date, montant),
     { merge: true },
   )
@@ -26,7 +17,7 @@ export async function ajouterAuBudget (date, montant) {
   const donnees = donneesBudget(date, montant)
 
   await setDoc(
-    doc(db, COLLECTIONS.budgets, idBudgetPourDate(date)),
+    documentDe(COLLECTIONS.budgets, idBudgetPourDate(date)),
     { date_budget: donnees.date_budget, montant: increment(donnees.montant) },
     { merge: true },
   )
@@ -34,7 +25,7 @@ export async function ajouterAuBudget (date, montant) {
 
 export async function budgetDu (date) {
   const id = idBudgetPourDate(date)
-  const snapshot = await getDoc(doc(db, COLLECTIONS.budgets, id))
+  const snapshot = await getDoc(documentDe(COLLECTIONS.budgets, id))
 
   return snapshot.exists()
     ? { id: snapshot.id, report_recu: 0, report_envoye: 0, ...snapshot.data() }
@@ -50,7 +41,7 @@ export async function budgetsSemaine (lundi, dimanche) {
   }
 
   const requete = query(
-    collection(db, COLLECTIONS.budgets),
+    collectionDe(COLLECTIONS.budgets),
     where('date_budget', '>=', debut),
     where('date_budget', '<=', fin),
   )

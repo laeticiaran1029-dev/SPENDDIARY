@@ -7,6 +7,10 @@ import Dashboard from './Dashboard.vue'
 import Epargne from './Epargne.vue'
 import Historique from './Historique.vue'
 
+const props = defineProps({
+  utilisateur: { type: Object, default: null },
+})
+
 const emit = defineEmits(['deconnexion'])
 
 const vues = { accueil: Dashboard, historique: Historique, epargne: Epargne, bilan: Bilan }
@@ -17,12 +21,15 @@ const ajoutOuvert = ref(false)
 const version = ref(0)
 
 const vueCourante = computed(() => vues[ecran.value])
+// Seul l'Accueil a besoin de connaître le compte (pour dire bonjour)
+const proprietes = computed(() => (ecran.value === 'accueil' ? { utilisateur: props.utilisateur } : {}))
 </script>
 
 <template>
   <component
     :is="vueCourante"
     :key="`${ecran}-${version}`"
+    v-bind="proprietes"
     @deconnexion="emit('deconnexion')"
   />
 

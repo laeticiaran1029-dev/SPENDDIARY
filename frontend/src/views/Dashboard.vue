@@ -20,7 +20,20 @@ import { totalEpargne } from '../services/epargne.js'
 import { ar, couleurDe } from '../services/formats.js'
 import { repartirReste, resteARepartirDu } from '../services/reports.js'
 
+const props = defineProps({
+  utilisateur: { type: Object, default: null },
+})
+
 const emit = defineEmits(['deconnexion'])
+
+// Prénom affiché dans « Bonjour » : le nom Google, sinon le début de l'adresse e-mail
+const prenom = computed(() => {
+  const nom = props.utilisateur?.displayName?.trim().split(/\s+/)[0]
+  const debutEmail = props.utilisateur?.email?.split('@')[0]
+  const texte = nom || debutEmail || ''
+
+  return texte.charAt(0).toUpperCase() + texte.slice(1)
+})
 
 const jour = iso(new Date())
 const dateLongue = new Date().toLocaleDateString('fr-FR', {
@@ -143,7 +156,7 @@ onMounted(charger)
     <ion-content>
       <div class="entete">
         <div>
-          <h1 class="salut">Bonjour,</h1>
+          <h1 class="salut">{{ prenom ? `Bonjour, ${prenom}` : 'Bonjour,' }}</h1>
           <p class="sous-titre">Gardez le contrôle de vos dépenses !</p>
         </div>
         <button class="lien-deconnexion" type="button" @click="emit('deconnexion')">

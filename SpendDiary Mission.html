@@ -134,7 +134,7 @@ pre{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding
   </div></div>
 </div></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script id="state" type="application/json">{"done":[]}</script>
+<script id="state" type="application/json">{"done":["M9-0","M9-1","M9-2","M9-3","M9-4","M10-0","M10-1","M10-2","M11-0","M11-1","M11-2","M11-3","M11-4","M12-0","M12-1","M12-2","M12-3","M12-4","M13-0","M13-1","M13-2","M13-3","M13-4","M14-0","M14-1","M14-2","M15-0","M15-1","M15-2","M15-3","M15-4","M16-0","M16-1","M16-2","M16-3","M17-0","M17-1","M17-2"]}</script>
 <script>
 {
 const SRC=(()=>{const c=document.documentElement.cloneNode(true);c.removeAttribute('data-theme');c.removeAttribute('style');return '<!DOCTYPE html>\n'+c.outerHTML})();
@@ -353,6 +353,46 @@ import { objectif } from '../src/services/calculs.js'
 
 assert.equal(objectif(50000), 5000)
 console.log('OK objectif de 10 %')`},
+ {id:'M15',l:'M',d:2,t:'Inscription et Google',m:90,f:'src/services/auth.js · src/App.vue',b:"Permettre à chacun de créer un compte ou de se connecter avec Google.",
+  k:[['Activer e-mail et Google dans Firebase',"Authentication, Méthode de connexion : activer Adresse e-mail/Mot de passe et Google (avec l'adresse d'assistance du projet). Vérifier que localhost est dans les domaines autorisés."],
+     ["Fonctions d'authentification","inscriptionEmailMotDePasse (createUserWithEmailAndPassword) et connexionGoogle (signInWithPopup avec GoogleAuthProvider) dans auth.js, à côté de la connexion par e-mail."],
+     ['Bascule connexion et inscription',"Un lien « S'inscrire » ou « Se connecter » change le mode. L'inscription ajoute « Confirmer le mot de passe » et refuse un mot de passe de moins de 6 caractères ou deux mots de passe différents."],
+     ['Bouton Continuer avec Google',"Un séparateur « ou », puis un bouton blanc avec le logo Google. La première connexion crée le compte. Les avertissements Cross-Origin-Opener-Policy de la console sont normaux et sans danger."],
+     ["Messages d'erreur clairs","messageErreurAuth traduit les codes Firebase : mot de passe incorrect, adresse déjà utilisée, mot de passe trop court, fenêtre Google fermée ou bloquée, pas d'Internet."],
+     ['Tester une inscription par e-mail',"Créer un compte avec une nouvelle adresse : le Dashboard s'ouvre vide. Se déconnecter, puis se reconnecter avec ce compte."]],
+  x:`import {
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+} from 'firebase/auth'
+
+export const inscriptionEmailMotDePasse = (email, motDePasse) =>
+  createUserWithEmailAndPassword(auth, email, motDePasse)
+
+export const connexionGoogle = () =>
+  signInWithPopup(auth, new GoogleAuthProvider())`},
+ {id:'M16',l:'M',d:2,t:'Un espace par compte',m:75,f:'src/services/espace.js · firestore.rules',b:"Chaque compte ne voit et ne modifie que ses propres données.",
+  k:[['Chemin utilisateurs/{uid}/...',"espace.js : collectionDe(nom) et documentDe(nom, id) ajoutent le uid du compte connecté. Les noms de champs et les identifiants (la date pour un budget) ne changent pas. Sans compte connecté, une erreur est levée."],
+     ['Adapter les services',"budgets, depenses, epargne et reports passent par collectionDe et documentDe. La collection est lue à chaque appel, jamais au chargement du fichier, car le uid n'existe qu'après la connexion."],
+     ['Nouvelles règles Firestore',"Une seule règle : match /utilisateurs/{uid}/{col}/{docId}, avec request.auth.uid == uid et les 4 collections. Coller le contenu de firestore.rules dans la console, puis Publier."],
+     ['Prénom dans Bonjour',"Le Dashboard reçoit le compte connecté et affiche le prénom Google, sinon le début de l'adresse e-mail."],
+     ['Supprimer les anciennes collections',"budgets, depenses, epargnes, reports et test à la racine ne sont plus lues : les supprimer dans la console (⋮, puis Supprimer la collection). Ne pas toucher à utilisateurs."],
+     ['Vérifier avec deux comptes',"Se connecter avec deux comptes différents : chacun voit son propre Dashboard, et un budget saisi chez l'un n'apparaît pas chez l'autre."]],
+  x:`import { collection, doc } from 'firebase/firestore'
+import { auth } from './auth.js'
+import { db } from './firebase.js'
+
+function identifiant () {
+  if (!auth.currentUser) throw new Error('Vous devez être connecté')
+  return auth.currentUser.uid
+}
+
+export const collectionDe = nom => collection(db, 'utilisateurs', identifiant(), nom)
+export const documentDe = (nom, id) => doc(db, 'utilisateurs', identifiant(), nom, id)`},
+ {id:'M17',l:'M',d:2,t:'Logo et icône',m:30,f:'src/assets/logo.png · public/icone.png',b:"Remplacer le « S » provisoire par le vrai logo SpendDiary.",
+  k:[['Préparer les images',"Réduire l'image du dossier upload (1 254 px, plus de 1 Mo) à environ 640 px de large, sans les marges inutiles, et en tirer une petite icône carrée du portefeuille. L'application reste légère."],
+     ["Logo sur l'écran de connexion","Importer src/assets/logo.png dans App.vue et l'afficher dans le bandeau jaune, sur une carte crème aux coins arrondis, à la place du « S » et du titre."],
+     ["Icône et titre de l'onglet","Dans index.html : le favicon pointe vers /icone.png, le titre devient SpendDiary et la langue fr."]]},
  {id:'A1',l:'A',d:1,t:'Catégories',m:15,f:'src/constants/categories.js',b:"Une seule liste de catégories, partagée par tous les écrans.",
   k:[['Créer src/components',"S'il n'existe pas déjà dans le projet Ionic. Créer aussi src/constants pour la liste des catégories."],
      ['Lister les 8 catégories',"Exporter un tableau, dans cet ordre : Alimentation, Transport, Shopping, Beauté et soins, Études, Loisirs, Santé, Autres. Respecter exactement l'orthographe : c'est ce texte qui sera enregistré dans Firestore."]],
@@ -479,6 +519,7 @@ const tid=(s,i)=>s.id+'-'+i;
 const fmt=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60:'');
 let done=new Set();
 try{done=new Set(JSON.parse(document.getElementById('state').textContent).done||[])}catch(e){}
+const depart=[...done];
 let art=null,filter='all',just=null,timer=null;
 const $=id=>document.getElementById(id);
 const sDone=s=>s.k.every((_,i)=>done.has(tid(s,i)));
@@ -559,7 +600,15 @@ function save(){
 stats();days();draw();
 $('sync').textContent='Progression partagée';
 Promise.resolve(window.claude?.use?.('artifact')).then(a=>{art=a||null;
-  if(!art){try{const l=JSON.parse(localStorage.getItem('sd-done')||'null');if(l&&l.done){done=new Set(l.done);stats();days();draw()}}catch(e){}$('sync').textContent='Enregistré sur cet appareil'}
+  if(!art){try{
+    const l=JSON.parse(localStorage.getItem('sd-done')||'null');
+    if(l&&l.done)done=new Set(l.done);
+    // Les cases cochées d'avance dans le fichier ne s'appliquent qu'une fois par navigateur
+    const vus=new Set(JSON.parse(localStorage.getItem('sd-seeded')||'[]'));
+    depart.forEach(id=>{if(!vus.has(id)){done.add(id);vus.add(id)}});
+    localStorage.setItem('sd-seeded',JSON.stringify([...vus]));
+    stats();days();draw();save()
+  }catch(e){}$('sync').textContent='Enregistré sur cet appareil'}
 }).catch(()=>{});
 }
 </script>
