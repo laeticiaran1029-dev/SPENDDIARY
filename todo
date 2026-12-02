@@ -1,110 +1,16 @@
-# SPENDDIARY – OBJECTIF ET PLAN DE TRAVAIL
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCF7Mbbmfb5IO2ghkOXpLJk5n-GA9p9JMU",
+  authDomain: "spenddiary-facee.firebaseapp.com",
+  projectId: "spenddiary-facee",
+  storageBucket: "spenddiary-facee.firebasestorage.app",
+  messagingSenderId: "475969306320",
+  appId: "1:475969306320:web:c7a6c53ddd2751815ca8d5",
+  measurementId: "G-RS4GMFBKM2"
+};
 
-## 1. Objectif du projet
-
-SpendDiary est une application mobile personnelle de gestion des dépenses quotidiennes et de suivi de l'épargne.
-
-Elle permet à l'utilisateur de saisir manuellement son budget chaque jour, d'enregistrer ses dépenses, de connaître son argent restant et de suivre ses économies par semaine.
-
-L'utilisateur garde le contrôle de son argent. Lorsqu'il reste de l'argent à la fin de la journée, il peut choisir de le reporter au lendemain, de le mettre en épargne ou de partager le montant entre les deux.
-
-L'application calcule également un objectif d'épargne quotidien correspondant à 10 % du budget saisi.
-
-Exemple :
-- Budget quotidien : 50 000 Ar
-- Objectif d'épargne (10 %) : 5 000 Ar
-- Dépenses : 32 000 Ar
-- Reste disponible : 18 000 Ar
-
-Les 5 000 Ar représentent un objectif et non un prélèvement automatique.
-
-## 2. Technologies utilisées
-
-- Vue.js 3 : interface utilisateur.
-- JavaScript : calculs et interactions.
-- PHP : développement du backend et de l'API.
-- MySQL/MariaDB : gestion de la base de données.
-- Capacitor : génération de l'application Android (APK).
-
-## 3. Fonctionnalités principales
-
-- F01 : Saisir manuellement le budget quotidien.
-- F02 : Calculer automatiquement l'objectif d'épargne de 10 %.
-- F03 : Ajouter, modifier et supprimer des dépenses.
-- F04 : Afficher le budget, les dépenses et le reste disponible.
-- F05 : Choisir de reporter le reste, de l'épargner ou de le partager.
-- F06 : Consulter le bilan des dépenses hebdomadaires.
-- F07 : Suivre l'objectif et l'épargne réellement effectuée.
-- F08 : Consulter l'historique des dépenses.
-
-## 4. Plan de travail
-
-### J1 : Préparation de l'environnement
-- [x] Créer le dossier C:\S5\SpendDiary.
-- [x] Installer Vue.js 3 avec Vite.
-- [x] Installer les dépendances npm.
-- [x] Préparer XAMPP et MariaDB.
-- [x] Créer la base de données spenddiary.
-- [x] Configurer PHP et les extensions PDO MySQL.
-- [x] Créer les dossiers du backend.
-- [x] Tester la connexion PHP avec MariaDB.
-- [x] Créer les tables budget, depense et epargne.
-- [ ] Tester les insertions et les relations SQL.
-
-### J2 : Développement
-Backend PHP :
-- [ ] Créer la connexion à la base de données dans config/database.php.
-- [ ] Créer les modèles Budget, Depense et Epargne.
-- [ ] Créer les contrôleurs correspondants.
-- [ ] Créer les routes de l'API.
-- [ ] Développer l'ajout, la modification et la suppression des dépenses.
-- [ ] Développer l'enregistrement du budget et de l'épargne.
-- [ ] Développer la récupération des données quotidiennes et hebdomadaires.
-- [ ] Tester les fonctionnalités du backend.
-
-Frontend Vue.js :
-- [ ] Nettoyer le projet initial.
-- [ ] Créer le Dashboard.
-- [ ] Créer le formulaire de saisie du budget.
-- [ ] Créer le formulaire d'ajout de dépense.
-- [ ] Afficher le budget, les dépenses et le reste.
-- [ ] Afficher l'objectif d'épargne.
-- [ ] Créer la page de suivi de l'épargne.
-
-### J3 : Finalisation et génération de l'APK
-- [ ] Ajouter le choix de gestion du reste du budget.
-- [ ] Créer le bilan hebdomadaire.
-- [ ] Créer l'historique des dépenses.
-- [ ] Ajouter la modification et la suppression des dépenses.
-- [ ] Améliorer le design de l'application.
-- [ ] Tester tous les calculs.
-- [ ] Vérifier la communication entre Vue.js et PHP.
-- [ ] Corriger les erreurs.
-- [ ] Installer et configurer Capacitor.
-- [ ] Générer le projet Android.
-- [ ] Compiler l'APK.
-- [ ] Installer et tester l'application sur un téléphone.
-
-## 5. Pages de l'application
-
-1. Accueil (Dashboard) : budget quotidien, dépenses, reste disponible et objectif d'épargne.
-2. Ajouter une dépense : montant, catégorie, date et description facultative.
-3. Bilan hebdomadaire : total des dépenses, budgets et évolution quotidienne.
-4. Épargne : objectif prévu et montant réellement économisé.
-5. Historique : liste des dépenses avec possibilité de modification et suppression.
-
-## 6. Règles de calcul
-
-- Objectif d'épargne quotidien = budget quotidien × 10 %.
-- Total des dépenses = somme des dépenses enregistrées pour la journée.
-- Reste disponible = budget du jour + montant reporté − dépenses.
-- Objectif hebdomadaire = somme des objectifs d'épargne quotidiens.
-- Épargne réelle = somme des montants effectivement mis de côté.
-
-Le montant reporté au lendemain ne doit pas être comptabilisé comme une nouvelle épargne.
-
-## 7. Résultat final attendu
-
-À la fin du projet, SpendDiary doit être une application Android fonctionnelle permettant de gérer un budget quotidien, enregistrer les dépenses, suivre l'argent restant et consulter les objectifs et les économies réalisées chaque semaine.
-
-La priorité est de réaliser toutes les fonctionnalités essentielles avant d'ajouter des éléments secondaires.
+format :
+Collections : budgets, depenses, epargnes, reports.
+Les budgets ont pour identifiant leur date (AAAA-MM-JJ). Les montants sont des nombres entiers en Ar et les dates sont au format AAAA-MM-JJ.
+Exemple de dépense : { montant: 10000, description: "Déjeuner", categorie: "Alimentation", date_depense: "2026-12-01", id_budget: "2026-12-01" }.
+Les événements du formulaire sont save, edit, delete
