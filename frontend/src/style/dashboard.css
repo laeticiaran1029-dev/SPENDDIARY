@@ -1,56 +1,96 @@
-ion-content {
-  text-align: left;
+.lien-deconnexion {
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .date {
-  margin: 0 16px 8px;
+  margin: 14px 20px 0;
+  font-size: 12px;
+  color: var(--gris);
 }
 
 .date::first-letter {
   text-transform: uppercase;
 }
 
-.reste {
-  font-weight: 700;
-}
-
-.erreur {
-  display: block;
-  margin: 8px 16px;
-}
-.cartes {
+/* Titre de section avec un bouton à droite */
+.titre-ligne {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 20px;
 }
 
-.cartes ion-card {
-  flex: 1;
+.bouton-pilule {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--jaune);
+  box-shadow: 0 3px 8px rgba(255, 214, 0, 0.45);
+  color: var(--encre);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.montant {
+/* Bouton rond « Gérer le reste » à côté des tuiles */
+.tuile-plus {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  font: inherit;
+  font-size: 10px;
   font-weight: 600;
+  text-align: center;
+  cursor: pointer;
 }
 
-ion-label h2 {
-  color: var(--ion-text-color);
-  font-family: inherit;
-  font-size: 16px;
-  margin: 0 0 4px;
+.tuile-plus .rond {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--jaune);
+  box-shadow: 0 3px 8px rgba(255, 214, 0, 0.5);
+  font-size: 26px;
+  line-height: 1;
 }
 
-ion-fab-button {
-  font-size: 28px;
+.tuile-plus:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
-.erreur-depense {
-  display: block;
-  margin: 0 16px 16px;
+/* Saisie du budget */
+.carte-saisie {
+  margin: 24px 20px 0;
+  padding: 4px 16px 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
 }
 
-.bouton-reste {
-  margin: 8px 16px;
+.carte-saisie .titre-section {
+  margin: 14px 0 8px;
 }
 
-.erreur-reste {
-  display: block;
-  margin: 12px 0;
+.info {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--gris);
 }

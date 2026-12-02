@@ -1,0 +1,16 @@
+.titre-jour {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-right: 20px;
+}
+
+.titre-jour .titre-section {
+  font-size: 15px;
+}
+
+.total-jour {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gris);
+}

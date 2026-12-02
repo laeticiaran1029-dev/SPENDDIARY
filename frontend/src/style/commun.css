@@ -1,0 +1,219 @@
+/* Styles partagés par tous les écrans. Chargé une seule fois dans main.js. */
+
+ion-content {
+  --background: #ffffff;
+  --padding-bottom: 110px;
+  text-align: left;
+}
+
+/* En-tête d'un écran */
+.entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 28px 20px 0;
+}
+
+.salut {
+  margin: 0;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--encre);
+}
+
+.sous-titre {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--encre);
+}
+
+.titre-section {
+  margin: 24px 20px 12px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--encre);
+}
+
+.titre-section::first-letter {
+  text-transform: uppercase;
+}
+
+.message,
+.vide {
+  margin: 16px 20px;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.vide {
+  text-align: center;
+}
+
+/* Tuiles de couleur */
+.tuiles {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 0 20px;
+}
+
+.tuile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 10px;
+  border-radius: 14px;
+  color: #ffffff;
+}
+
+.tuile span {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tuile strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tuile small {
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+.bleue { background: var(--bleu); }
+.rose { background: var(--rose); }
+.verte { background: var(--vert); }
+
+/* Petites cartes blanches */
+.objectifs {
+  display: flex;
+  gap: 10px;
+  padding: 14px 20px 0;
+}
+
+.mini {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.mini span,
+.mini small {
+  font-size: 11px;
+  color: var(--gris);
+}
+
+.mini strong {
+  display: block;
+  margin: 2px 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Lignes de liste */
+.taches {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0 20px;
+  list-style: none;
+}
+
+.tache {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.point {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tache-texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.tache-titre {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tache-titre::first-letter {
+  text-transform: uppercase;
+}
+
+.tache-desc {
+  display: block;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--gris);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tache-montant {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Champs de saisie */
+.champ {
+  --background: #f6f6f6;
+  --border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+/* Fenêtres */
+.entete-modale {
+  box-shadow: none;
+}
+
+.entete-modale::after {
+  display: none;
+}
+
+.entete-modale ion-toolbar {
+  --background: var(--jaune);
+  --color: var(--encre);
+  padding: 14px 8px 18px;
+  border-radius: 0 0 28px 28px;
+}
+
+.entete-modale ion-title {
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.erreur,
+.erreur-depense,
+.erreur-argent,
+.erreur-reste {
+  display: block;
+  margin: 8px 20px;
+}
+
+.info-reste {
+  margin: 4px 0 16px;
+  font-size: 14px;
+}

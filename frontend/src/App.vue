@@ -3,7 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { connexionEmailMotDePasse, deconnexion, ecouterUtilisateur } from './services/auth.js'
 import { testConnexion } from './services/testConnexion.js'
 import { IonApp } from '@ionic/vue'
-import Dashboard from './views/Dashboard.vue'
+import Principal from './views/Principal.vue'
 
 const email = ref('')
 const motDePasse = ref('')
@@ -84,7 +84,7 @@ async function deconnecter () {
 
 <template>
   <ion-app v-if="utilisateur">
-    <Dashboard @deconnexion="deconnecter" />
+    <Principal @deconnexion="deconnecter" />
   </ion-app>
 
   <main v-else class="auth-page">

@@ -286,6 +286,73 @@ async function charger () {
 }
 onMounted(charger)
 <\/script>`},
+ {id:'M9',l:'M',d:2,t:'Règle de dépense',m:60,f:'src/services/depensesControlees.js',b:"Refuser toute dépense qui dépasse l'argent encore disponible dans la journée.",
+  k:[['Fonction verifierDepense dans calculs.js',"Fonction pure : refuse un montant ≤ 0 ou décimal, et un montant supérieur au reste disponible, avec le message « Cette dépense (… Ar) dépasse le reste disponible (… Ar) ». Écrire son test dans script/test-calculs.mjs."],
+     ['Calculer le reste réellement disponible',"Utiliser resteARepartirDu(date) : budget + report reçu − dépenses − report envoyé − épargne du jour. Une somme déjà reportée ou épargnée n'est plus dépensable."],
+     ['Fonction ajouterDepenseControlee',"Valider la dépense avec donneesDepense, lire le budget du jour, appeler verifierDepense puis ajouterDepense. Un jour sans budget est refusé : « Saisissez d'abord le budget de ce jour »."],
+     ['Tester les refus dans la console',"Avec un reste disponible de X : essayer X + 1 (refusé, rien n'est écrit) puis 1 000 (accepté). Le reste ne devient jamais négatif."],
+     ['Message dans la fenêtre Nouvelle dépense',"Le refus s'affiche en rouge sous le formulaire. La fenêtre reste ouverte et la saisie n'est pas vidée : on passe un brouillon en prop depense au formulaire d'Anthony."]],
+  x:`import { budgetDu } from './budgets.js'
+import { verifierDepense } from './calculs.js'
+import { donneesDepense } from './dataModel.js'
+import { ajouterDepense } from './depenses.js'
+import { resteARepartirDu } from './reports.js'
+
+export async function ajouterDepenseControlee (depense) {
+  const { montant, date_depense } = donneesDepense(depense)
+  const budget = await budgetDu(date_depense)
+
+  if (!budget || budget.montant === undefined) {
+    throw new RangeError('Saisissez d’abord le budget de ce jour')
+  }
+
+  verifierDepense(await resteARepartirDu(date_depense), montant)
+
+  return ajouterDepense(depense)
+}`},
+ {id:'M10',l:'M',d:2,t:'Argent reçu',m:45,f:'src/services/budgets.js · src/views/Dashboard.vue',b:"Recevoir de l'argent plusieurs fois dans la même journée, sans jamais écraser le budget.",
+  k:[['Fonction ajouterAuBudget',"setDoc avec { merge: true } et montant: increment(montant) : chaque somme s'additionne au budget du jour. Un montant entier supérieur à 0 est obligatoire, sinon rien n'est écrit."],
+     ['Premier montant de la journée',"Le formulaire « Budget du jour » utilise ajouterAuBudget : le budget est créé avec la somme saisie. Le lendemain d'un report, report_recu est conservé."],
+     ['Bouton « + Argent reçu » et fenêtre',"Sous « Progression du jour », un bouton ouvre la fenêtre « Argent reçu » avec le budget actuel et un champ montant. Après validation, le Dashboard se recharge."],
+     ['Tester avec plusieurs sommes',"Budget 20 000 Ar, puis ajouter 15 000 et 5 000 : budget 40 000 Ar, objectif d'épargne 4 000 Ar, reste = 40 000 − dépenses. Essayer 0 et -500 : refusés avec un message rouge."]],
+  x:`import { doc, setDoc, increment } from 'firebase/firestore'
+import { db } from './firebase'
+import { donneesBudget } from './dataModel'
+
+export async function ajouterAuBudget (date, montant) {
+  const d = donneesBudget(date, montant)
+  await setDoc(doc(db, 'budgets', date),
+    { date_budget: d.date_budget, montant: increment(d.montant) },
+    { merge: true })
+}`},
+ {id:'M11',l:'M',d:2,t:'Thème et style',m:60,f:'src/style/theme.css · src/style/commun.css',b:"Un seul thème jaune pour toute l'application, avec le CSS rangé dans le dossier style.",
+  k:[['Palette et thème Ionic',"theme.css définit les couleurs (--jaune, --orange, --bleu, --rose, --vert) et les variables --ion-color-primary : boutons et champs deviennent jaunes avec un texte noir."],
+     ['Charger padding.css et le thème',"Dans main.js : import '@ionic/vue/css/padding.css', puis './style/theme.css' et './style/commun.css' après './style.css'. Sans padding.css, les classes ion-padding n'ont aucun effet."],
+     ['Styles partagés dans commun.css',"En-tête « Bonjour, », titres de section, tuiles bleue, rose et verte, petites cartes blanches, lignes de dépenses avec un point de couleur, champs arrondis, fenêtres à en-tête jaune arrondi."],
+     ['Un fichier CSS par écran',"Chaque vue appelle son CSS avec : style scoped src='../style/nom.css'. Garder scoped pour que le style reste limité à l'écran, et écrire le nom du fichier en minuscules."],
+     ['Contrôler sur téléphone',"Outils de développement (F12) en mode appareil, largeur 412 px : textes lisibles, rien ne dépasse, couleurs identiques sur tous les écrans."]]},
+ {id:'M12',l:'M',d:2,t:'Navigation',m:90,f:'src/views/Principal.vue · src/components/BarreNavigation.vue',b:"Passer d'un écran à l'autre avec une barre en bas, et ajouter une dépense depuis n'importe où.",
+  k:[['Barre de navigation en bas',"BarreNavigation.vue : Accueil, Historique, le gros + jaune au centre, Épargne, Bilan. Icônes en SVG, onglet actif en orange. Elle émet « naviguer » et « ajouter »."],
+     ['Écran principal Principal.vue',"Garde l'écran affiché dans une variable et l'affiche avec component :is. Après la connexion, App.vue n'affiche plus que Principal. Le routeur n'est pas nécessaire pour l'instant."],
+     ['Fenêtre Nouvelle dépense partagée',"AjoutDepense.vue contient la fenêtre, le formulaire d'Anthony et la règle de dépense. Le + de la barre l'ouvre depuis n'importe quel écran."],
+     ["Recharger l'écran après un ajout","Chaque dépense ajoutée augmente un numéro de version utilisé comme key de l'écran : il se recharge tout seul. Vérifier en ajoutant une dépense depuis l'Historique."],
+     ['Contrôler la navigation',"Toucher chaque onglet : l'écran change, l'onglet actif est orange, la barre reste visible. La déconnexion reste accessible depuis l'Accueil."]]},
+ {id:'M13',l:'M',d:2,t:'Écrans de suivi',m:90,f:'src/views/Historique.vue · Epargne.vue · Bilan.vue',b:"Trois écrans simples pour consulter ses chiffres. Ils seront complétés au Jour 3.",
+  k:[['Historique par jour',"historique() trié du plus récent au plus ancien, regroupé par jour avec le total du jour. Modifier et supprimer viendront avec ExpenseHistory d'Anthony."],
+     ["Épargne : total et objectif de la semaine","Total épargné, épargne réelle de la semaine, objectif hebdomadaire et barre de progression. Sans budget cette semaine : message « Saisissez un budget pour fixer un objectif »."],
+     ['Épargne : liste des versements',"historiqueEpargne() du plus récent au plus ancien : date en toutes lettres et montant précédé de +."],
+     ['Bilan : totaux de la semaine',"semaine(aujourd'hui) donne lundi et dimanche. Afficher budgets, dépensé, épargne, objectif d'épargne et solde (budgets − dépenses). Un jour sans montant de budget n'est pas compté."],
+     ['Bilan : évolution jour par jour',"7 lignes du lundi au dimanche : barre proportionnelle aux dépenses, montant dépensé et budget du jour (« — » s'il n'y en a pas). Le jour d'aujourd'hui est entouré de jaune."],
+     ['Comparer avec un calcul à la main',"Choisir une semaine, additionner à la main budgets, dépenses et épargnes, puis comparer avec les totaux affichés."]]},
+ {id:'M14',l:'M',d:2,t:'Tests de calculs',m:30,f:'frontend/script/test-calculs.mjs',b:"Vérifier tous les calculs en une commande, sans ouvrir l'application.",
+  k:[['Créer le script de test',"frontend/script/test-calculs.mjs : import assert from 'node:assert/strict', puis les fonctions de calculs.js. Un test par règle : objectif de 10 %, reste, reste à répartir, semaine, objectif hebdomadaire, épargne de la semaine."],
+     ['Lancer la commande',"Dans le dossier frontend : node script/test-calculs.mjs. Résultat attendu : une ligne OK par test, puis « 15 groupes de tests réussis »."],
+     ['Un test pour chaque nouvelle fonction',"À chaque fonction ajoutée dans calculs.js (lendemain, verifierRepartition, verifierDepense...), écrire son test avant de continuer. Un test qui échoue montre la ligne fautive."]],
+  x:`import assert from 'node:assert/strict'
+import { objectif } from '../src/services/calculs.js'
+
+assert.equal(objectif(50000), 5000)
+console.log('OK objectif de 10 %')`},
  {id:'A1',l:'A',d:1,t:'Catégories',m:15,f:'src/constants/categories.js',b:"Une seule liste de catégories, partagée par tous les écrans.",
   k:[['Créer src/components',"S'il n'existe pas déjà dans le projet Ionic. Créer aussi src/constants pour la liste des catégories."],
      ['Lister les 8 catégories',"Exporter un tableau, dans cet ordre : Alimentation, Transport, Shopping, Beauté et soins, Études, Loisirs, Santé, Autres. Respecter exactement l'orthographe : c'est ce texte qui sera enregistré dans Firestore."]],
@@ -441,7 +508,8 @@ function draw(){
   let h='';
   [1,2].forEach(i=>h+=`<line x1="${R[i][0]}" x2="${R[i][0]}" y1="30" y2="${H-8}" stroke="var(--rule)" stroke-width="2" stroke-dasharray="4 6"/>`);
   DAYS.forEach((d,i)=>h+=`<text x="${R[i][0]+(i?8:0)}" y="18" font-size="${wide?14:13}" font-weight="${i+1==today?800:500}" fill="${i+1==today?'var(--ink)':'var(--mute)'}">${wide?'Jour '+(i+1)+' · '+d.w:'J'+(i+1)}</text>`);
-  h+=line('M','M8',-5,'var(--red)')+line('A','A6',5,'var(--blue)');
+  const lastId=l=>S.filter(s=>s.l==l).pop().id;
+  h+=line('M',lastId('M'),-5,'var(--red)')+line('A',lastId('A'),5,'var(--blue)');
   const all=S.every(sDone);
   h+=`<circle cx="${x1}" cy="${yE}" r="${wide?15:11}" fill="${all?'var(--amb)':'var(--bg)'}" stroke="var(--ink)" stroke-width="4"/><text x="${x1}" y="${yE+(wide?36:28)}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">APK</text>`;
   const nextOf={};['M','A','E'].forEach(l=>{const s=S.find(s=>s.l==l&&!sDone(s));if(s)nextOf[s.id]=1});
