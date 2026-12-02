@@ -1,13 +1,14 @@
 <template>
   <div class="ion-padding">
     <!-- Champ Montant -->
-    <ion-item>
+        <ion-item>
       <ion-input 
         label="Montant" 
         label-placement="floating"
         type="number" 
         inputmode="numeric" 
-        placeholder="0"
+        placeholder="0 Ar"
+        class="ion-text-end" 
         v-model="montant"
       ></ion-input>
     </ion-item>
