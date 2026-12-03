@@ -99,7 +99,7 @@ onMounted(charger)
 
       <template v-if="compte">
         <section class="solde">
-          <span>Reste disponible</span>
+          <span>Solde disponible</span>
           <strong>{{ ar(compte.reste) }}</strong>
         </section>
 

@@ -232,3 +232,54 @@ ion-content {
 .recu { color: #1b7a43; }
 .depense { color: #c62828; }
 .mis { color: #8a5a00; }
+
+/* Grands montants : le chiffre et « Ar » restent sur la même ligne */
+.total,
+.part strong,
+.montant,
+.cible,
+.resume strong {
+  white-space: nowrap;
+}
+
+.total {
+  font-size: clamp(26px, 9vw, 38px);
+}
+
+/* Disponible et Épargné : une ligne chacun, sur toute la largeur */
+.parts {
+  flex-direction: column;
+}
+
+.part {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.suivi {
+  gap: 14px;
+}
+
+.suivi > div:last-child {
+  min-width: 0;
+}
+
+.anneau {
+  width: 92px;
+  height: 92px;
+}
+
+.anneau b {
+  font-size: 20px;
+}
+
+.montant {
+  font-size: clamp(18px, 6vw, 28px);
+}
+
+.badge {
+  font-size: 11px;
+  line-height: 1.5;
+}

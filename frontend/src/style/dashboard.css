@@ -27,8 +27,9 @@
 .solde strong {
   display: block;
   margin-top: 4px;
-  font-size: 38px;
+  font-size: clamp(26px, 9vw, 38px);
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .actions {

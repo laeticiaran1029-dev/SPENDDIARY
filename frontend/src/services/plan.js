@@ -27,6 +27,6 @@ export function planSemaine (objectif, epargnes, aujourdhui) {
     epargne,
     manquant,
     aujourdhui: Math.min(conseil, manquant),
-    pourcentage: objectif > 0 ? Math.min(100, Math.floor(epargne * 100 / objectif)) : 0,
+       pourcentage: objectif > 0 ? Math.max(0, Math.min(100, Math.floor(epargne * 100 / objectif))) : 0,
   }
 }

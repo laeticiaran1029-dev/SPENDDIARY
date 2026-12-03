@@ -2,92 +2,142 @@
 import { computed, onMounted, ref } from 'vue'
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem,
-  IonModal, IonNote, IonPage, IonTitle, IonToolbar, alertController,IonLabel, IonList,
+  IonModal, IonNote, IonPage, IonTitle, IonToolbar,
+  actionSheetController, alertController,
 } from '@ionic/vue'
+import {
+  arrowDownOutline, arrowUpOutline, ellipsisVertical, refreshOutline, walletOutline,
+} from 'ionicons/icons'
 import ExpenseForm from '../components/ExpenseForm.vue'
-import ExpenseHistory from '../components/ExpenseHistory.vue'
-import { createOutline, returnUpBackOutline, trashOutline } from 'ionicons/icons'
-import { chargerCompte, modifierMouvement, supprimerMouvement } from '../services/compte.js'
+import { iso } from '../services/calculs.js'
+import { chargerCompte, modifierMouvement, retirerEpargne, supprimerMouvement } from '../services/compte.js'
 import { supprimerDepense } from '../services/depenses.js'
-import { ar } from '../services/formats.js'
 import { modifierDepenseControlee } from '../services/depensesControlees.js'
+import { ar } from '../services/formats.js'
 
-const depenses = ref([])
-const budgets = ref([])
-const epargnes = ref([])
-const filtre = ref('depenses')
 const filtres = [
   { id: 'depenses', nom: 'Dépenses' },
   { id: 'recu', nom: 'Reçu' },
   { id: 'epargne', nom: 'Épargne' },
 ]
-
-// Les lignes « argent reçu » ou « épargne », de la plus récente à la plus ancienne
-const lignes = computed(() => {
-  const recu = filtre.value === 'recu'
-  const champ = recu ? 'date_budget' : 'date_epargne'
-  return [...(recu ? budgets.value : epargnes.value)]
-    .sort((a, b) => b[champ].localeCompare(a[champ]))
-    .map(e => ({ cle: e.id ?? e[champ], date: e[champ], montant: e.montant ?? 0 }))
-})
-const chargement = ref(true)
+const filtre = ref('depenses')
+const compte = ref(null)
 const erreur = ref('')
-const aModifier = ref(null)
-const erreurModif = ref('')
+
+// Chaque onglet donne des lignes de la même forme
+const lignes = computed(() => {
+  if (!compte.value) return []
+  const { depenses, budgets, epargnes } = compte.value
+
+  if (filtre.value === 'depenses') {
+    return depenses.map(d => ({
+      cle: d.id, date: d.date_depense, montant: d.montant, titre: d.categorie,
+      detail: d.description, signe: '−', ton: 'sortie', icone: arrowUpOutline,
+      type: 'depense', source: d,
+    }))
+  }
+
+  if (filtre.value === 'recu') {
+    return [
+      ...budgets.map(b => ({
+        cle: b.id, date: b.date_budget, montant: b.montant, titre: 'Argent reçu',
+        signe: '+', ton: 'entree', icone: arrowDownOutline, type: 'recu',
+      })),
+      ...epargnes.filter(e => e.montant < 0).map(e => ({
+        cle: e.id, date: e.date_epargne, montant: -e.montant, titre: 'Retour d’épargne',
+        signe: '+', ton: 'entree', icone: refreshOutline, type: 'retour',
+      })),
+    ]
+  }
+
+  return epargnes.map(e => ({
+    cle: e.id, date: e.date_epargne, montant: Math.abs(e.montant),
+    titre: e.montant > 0 ? 'Mise de côté' : 'Retrait',
+    signe: e.montant > 0 ? '+' : '−',
+    ton: e.montant > 0 ? 'mise' : 'sortie',
+    icone: e.montant > 0 ? walletOutline : refreshOutline,
+    type: e.montant > 0 ? 'depot' : 'retrait',
+  }))
+})
+
+// « Aujourd’hui », « Hier · 2 déc. », puis « lun. 30 nov. »
+function nomDuJour (date) {
+  const hier = new Date()
+  hier.setDate(hier.getDate() - 1)
+  const jour = new Date(`${date}T12:00:00`)
+  const court = jour.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+
+  if (date === iso(new Date())) return 'Aujourd’hui'
+  if (date === iso(hier)) return `Hier · ${court}`
+  return jour.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
+}
+
+// Les lignes regroupées par jour, du plus récent au plus ancien
+const jours = computed(() => {
+  const groupes = new Map()
+  for (const ligne of [...lignes.value].sort((a, b) => b.date.localeCompare(a.date))) {
+    if (!groupes.has(ligne.date)) groupes.set(ligne.date, [])
+    groupes.get(ligne.date).push(ligne)
+  }
+  return [...groupes].map(([date, liste]) => ({ date, nom: nomDuJour(date), liste }))
+})
 
 async function charger () {
   erreur.value = ''
   try {
-        const compte = await chargerCompte()
-    depenses.value = compte.depenses
-    budgets.value = compte.budgets
-    epargnes.value = compte.epargnes
+    compte.value = await chargerCompte()
   } catch (error) {
     console.error('Chargement de l’historique impossible :', error)
     erreur.value = 'Impossible de charger l’historique. Réessayez.'
-  } finally {
-    chargement.value = false
   }
 }
 
-function ouvrirModification (id) {
-  erreurModif.value = ''
-  aModifier.value = depenses.value.find(d => d.id === id) ?? null
+async function executer (action) {
+  erreur.value = ''
+  try {
+    await action()
+    await charger()
+  } catch (error) {
+    erreur.value = error.message
+  }
 }
 
-async function modifier (saisie) {
+async function confirmer (message, bouton, action) {
+  const alerte = await alertController.create({
+    header: 'Confirmer',
+    message,
+    buttons: [
+      { text: 'Annuler', role: 'cancel' },
+      { text: bouton, handler: () => { executer(action) } },
+    ],
+  })
+  await alerte.present()
+}
+
+// Modification d'une dépense (formulaire complet)
+const depenseModifiee = ref(null)
+const erreurModif = ref('')
+
+async function modifierLaDepense (saisie) {
   erreurModif.value = ''
   try {
-    await modifierDepenseControlee(aModifier.value, saisie)
-    aModifier.value = null
+    await modifierDepenseControlee(depenseModifiee.value, saisie)
+    depenseModifiee.value = null
     await charger()
   } catch (error) {
     erreurModif.value = error.message
   }
 }
 
-async function supprimer (id) {
-  try {
-    await supprimerDepense(id)
-    await charger()
-  } catch (error) {
-    console.error('Suppression impossible :', error)
-    erreur.value = 'Impossible de supprimer la dépense. Réessayez.'
-  }
-}
+// Modification d'une somme reçue ou mise de côté (montant seul)
 const ligneModifiee = ref(null)
 const montantModifie = ref('')
 
-function ouvrirLigne (ligne) {
-  erreurModif.value = ''
-  montantModifie.value = String(ligne.montant)
-  ligneModifiee.value = ligne
-}
-
 async function enregistrerLigne () {
   erreurModif.value = ''
+  const type = ligneModifiee.value.type === 'recu' ? 'recu' : 'epargne'
   try {
-    await modifierMouvement(filtre.value, ligneModifiee.value, montantModifie.value)
+    await modifierMouvement(type, ligneModifiee.value, montantModifie.value)
     ligneModifiee.value = null
     await charger()
   } catch (error) {
@@ -95,31 +145,52 @@ async function enregistrerLigne () {
   }
 }
 
-async function confirmerLigne (ligne) {
-  const type = filtre.value
-  const retour = type === 'epargne'
-  const alerte = await alertController.create({
-    header: retour ? 'Retour au solde' : 'Confirmer',
-    message: retour
-      ? `Remettre ${ar(ligne.montant)} dans votre solde disponible ?`
-      : 'Voulez-vous vraiment supprimer cette ligne ?',
-    buttons: [
-      { text: 'Annuler', role: 'cancel' },
-      {
-        text: retour ? 'Remettre' : 'Supprimer',
-        role: retour ? 'confirm' : 'destructive',
-        handler: async () => {
-          try {
-            await supprimerMouvement(type, ligne)
-            await charger()
-          } catch (error) {
-            erreur.value = error.message
-          }
-        },
+function ouvrirModification (ligne) {
+  erreurModif.value = ''
+  if (ligne.type === 'depense') {
+    depenseModifiee.value = ligne.source
+  } else {
+    montantModifie.value = String(ligne.montant)
+    ligneModifiee.value = ligne
+  }
+}
+
+// Le menu « ⋮ » propose les actions selon le type de ligne
+async function ouvrirMenu (ligne) {
+  const boutons = []
+  const modifier = { text: 'Modifier', handler: () => ouvrirModification(ligne) }
+
+  if (ligne.type === 'depense') {
+    boutons.push(modifier, {
+      text: 'Supprimer',
+      role: 'destructive',
+      handler: () => { confirmer('Supprimer cette dépense ?', 'Supprimer', () => supprimerDepense(ligne.cle)) },
+    })
+  } else if (ligne.type === 'recu') {
+    boutons.push(modifier, {
+      text: 'Supprimer',
+      role: 'destructive',
+      handler: () => { confirmer('Supprimer cette somme reçue ?', 'Supprimer', () => supprimerMouvement('recu', ligne)) },
+    })
+  } else if (ligne.type === 'depot') {
+    boutons.push(modifier, {
+      text: 'Remettre dans le solde',
+      handler: () => { confirmer(`Remettre ${ar(ligne.montant)} dans le solde ?`, 'Remettre', () => retirerEpargne(ligne.montant)) },
+    })
+  } else {
+    boutons.push({
+      text: 'Annuler ce retrait',
+      role: 'destructive',
+      handler: () => {
+        confirmer('Annuler ce retrait ?', 'Oui', () =>
+          supprimerMouvement('epargne', { cle: ligne.cle, montant: -ligne.montant }))
       },
-    ],
-  })
-  await alerte.present()
+    })
+  }
+
+  boutons.push({ text: 'Fermer', role: 'cancel' })
+  const menu = await actionSheetController.create({ header: ligne.titre, buttons: boutons })
+  await menu.present()
 }
 
 onMounted(charger)
@@ -128,7 +199,7 @@ onMounted(charger)
 <template>
   <ion-page>
     <ion-content>
-            <div class="entete">
+      <div class="entete">
         <h1 class="salut">Historique</h1>
       </div>
 
@@ -145,64 +216,53 @@ onMounted(charger)
         </button>
       </div>
 
-      <p v-if="chargement" class="message">Chargement...</p>
-      <ExpenseHistory
-        v-else-if="filtre === 'depenses'"
-        :depenses="depenses"
-        @edit="ouvrirModification"
-        @delete="supprimer"
-      />
-      <p v-else-if="!lignes.length" class="vide">Rien pour le moment.</p>
-            <div v-else class="ion-padding">
-        <ion-list>
-          <ion-item v-for="ligne in lignes" :key="ligne.cle" class="ligne-depense">
-            <ion-label>
-              <h2>{{ filtre === 'recu' ? 'Argent reçu' : 'Épargne' }}</h2>
-              <p>{{ ligne.date }}</p>
-            </ion-label>
-
-            <strong slot="end" class="montant">{{ ar(ligne.montant) }}</strong>
-            <ion-button
-              slot="end"
-              fill="clear"
-              color="primary"
-              aria-label="Modifier"
-              @click="ouvrirLigne(ligne)"
-            >
-              <ion-icon slot="icon-only" :icon="createOutline" />
-            </ion-button>
-            <ion-button
-              slot="end"
-              fill="clear"
-              :color="filtre === 'epargne' ? 'success' : 'danger'"
-              :aria-label="filtre === 'epargne' ? 'Remettre dans le solde' : 'Supprimer'"
-              @click="confirmerLigne(ligne)"
-            >
-              <ion-icon slot="icon-only" :icon="filtre === 'epargne' ? returnUpBackOutline : trashOutline" />
-            </ion-button>
-          </ion-item>
-        </ion-list>
-      </div>
+      <p v-if="!compte && !erreur" class="message">Chargement...</p>
       <ion-note v-if="erreur" color="danger" class="erreur">{{ erreur }}</ion-note>
+      <p v-if="compte && !jours.length" class="vide">Rien pour le moment.</p>
+
+      <section v-for="jour in jours" :key="jour.date">
+        <h2 class="jour">{{ jour.nom }}</h2>
+        <div class="groupe">
+          <div v-for="ligne in jour.liste" :key="ligne.cle" class="operation">
+            <span class="rond" :class="{ neutre: ligne.icone === refreshOutline }">
+              <ion-icon :icon="ligne.icone" />
+            </span>
+            <span class="texte">
+              <b>{{ ligne.titre }}</b>
+              <small v-if="ligne.detail">{{ ligne.detail }}</small>
+            </span>
+            <strong :class="ligne.ton">{{ ligne.signe }} {{ ar(ligne.montant) }}</strong>
+            <button
+              v-if="ligne.type !== 'retour'"
+              class="menu"
+              type="button"
+              aria-label="Actions"
+              @click="ouvrirMenu(ligne)"
+            >
+              <ion-icon :icon="ellipsisVertical" />
+            </button>
+            <span v-else class="menu"></span>
+          </div>
+        </div>
+      </section>
     </ion-content>
 
-    <ion-modal :is-open="aModifier !== null" @didDismiss="aModifier = null">
+    <ion-modal :is-open="depenseModifiee !== null" @didDismiss="depenseModifiee = null">
       <ion-header class="entete-modale">
         <ion-toolbar>
           <ion-title>Modifier la dépense</ion-title>
           <ion-buttons slot="end">
-            <ion-button @click="aModifier = null">Fermer</ion-button>
+            <ion-button @click="depenseModifiee = null">Fermer</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
       <ion-content>
-        <ExpenseForm :depense="aModifier" @save="modifier" />
-        <ion-note v-if="erreurModif" color="danger" class="erreur-depense">
-          {{ erreurModif }}
-        </ion-note>
+        <ExpenseForm :depense="depenseModifiee" @save="modifierLaDepense" />
+        <ion-note v-if="erreurModif" color="danger" class="erreur-depense">{{ erreurModif }}</ion-note>
       </ion-content>
     </ion-modal>
-        <ion-modal :is-open="ligneModifiee !== null" @didDismiss="ligneModifiee = null">
+
+    <ion-modal :is-open="ligneModifiee !== null" @didDismiss="ligneModifiee = null">
       <ion-header class="entete-modale">
         <ion-toolbar>
           <ion-title>Modifier le montant</ion-title>
@@ -221,4 +281,5 @@ onMounted(charger)
     </ion-modal>
   </ion-page>
 </template>
+
 <style scoped src="../style/historique.css"></style>
