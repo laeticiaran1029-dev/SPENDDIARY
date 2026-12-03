@@ -223,3 +223,30 @@ ion-content {
   margin: 4px 0 16px;
   font-size: 14px;
 }
+
+/* Boutons faciles à toucher au doigt : 44 px minimum */
+ion-button.button-block,
+ion-header ion-button {
+  min-height: 44px;
+}
+
+/* Liste des dépenses (ExpenseHistory) lisible sur téléphone */
+ion-item.ligne-depense ion-label h2 {
+  color: var(--ion-text-color);
+  font-family: inherit;
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+
+/* Deux lignes au maximum, pour garder la date visible */
+ion-item.ligne-depense ion-label p {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+ion-item.ligne-depense ion-button.ion-color-primary {
+  --ion-color-base: var(--orange);
+}

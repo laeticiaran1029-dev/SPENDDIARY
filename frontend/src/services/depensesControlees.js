@@ -1,18 +1,18 @@
-import { budgetDu } from './budgets.js'
 import { verifierDepense } from './calculs.js'
+import { chargerCompte } from './compte.js'
 import { donneesDepense } from './dataModel.js'
-import { ajouterDepense } from './depenses.js'
-import { resteARepartirDu } from './reports.js'
+import { ajouterDepense, modifierDepense } from './depenses.js'
 
+// Une dépense ne peut pas dépasser le reste disponible du compte
 export async function ajouterDepenseControlee (depense) {
-  const { montant, date_depense } = donneesDepense(depense)
-  const budget = await budgetDu(date_depense)
-
-  if (!budget || budget.montant === undefined) {
-    throw new RangeError('Saisissez d’abord le budget de ce jour')
-  }
-
-  verifierDepense(await resteARepartirDu(date_depense), montant)
-
+  const { montant } = donneesDepense(depense)
+  verifierDepense((await chargerCompte()).reste, montant)
   return ajouterDepense(depense)
+}
+
+// À la modification, l'ancien montant redevient disponible
+export async function modifierDepenseControlee (ancienne, nouvelle) {
+  const { montant } = donneesDepense(nouvelle)
+  verifierDepense((await chargerCompte()).reste + ancienne.montant, montant)
+  return modifierDepense(ancienne.id, nouvelle)
 }

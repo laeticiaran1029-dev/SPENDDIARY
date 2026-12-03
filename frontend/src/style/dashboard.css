@@ -9,88 +9,45 @@
   cursor: pointer;
 }
 
-.date {
-  margin: 14px 20px 0;
-  font-size: 12px;
-  color: var(--gris);
-}
-
-.date::first-letter {
-  text-transform: uppercase;
-}
-
-/* Titre de section avec un bouton à droite */
-.titre-ligne {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-right: 20px;
-}
-
-.bouton-pilule {
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 999px;
+.solde {
+  margin: 20px 20px 0;
+  padding: 24px 20px;
+  border-radius: 20px;
   background: var(--jaune);
-  box-shadow: 0 3px 8px rgba(255, 214, 0, 0.45);
+  text-align: center;
+}
+
+.solde span {
+  font-size: 13px;
+}
+
+.solde strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  padding: 14px 20px 0;
+}
+
+.action {
+  flex: 1;
+  min-height: 50px;
+  border: 2px solid var(--encre);
+  border-radius: 14px;
+  background: #ffffff;
   color: var(--encre);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
 
-/* Bouton rond « Gérer le reste » à côté des tuiles */
-.tuile-plus {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 64px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--encre);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-}
-
-.tuile-plus .rond {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--jaune);
-  box-shadow: 0 3px 8px rgba(255, 214, 0, 0.5);
-  font-size: 26px;
-  line-height: 1;
-}
-
-.tuile-plus:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* Saisie du budget */
-.carte-saisie {
-  margin: 24px 20px 0;
-  padding: 4px 16px 16px;
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-}
-
-.carte-saisie .titre-section {
-  margin: 14px 0 8px;
-}
-
-.info {
-  margin: 0 0 10px;
-  font-size: 13px;
-  color: var(--gris);
+.action.principale {
+  background: var(--encre);
+  color: #ffffff;
 }

@@ -1,16 +1,22 @@
-.titre-jour {
+.filtres {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-right: 20px;
+  gap: 8px;
+  padding: 16px 20px 8px;
 }
 
-.titre-jour .titre-section {
-  font-size: 15px;
+.filtre {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: #f6f6f6;
+  color: var(--encre);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.total-jour {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--gris);
+.filtre.actif {
+  background: var(--jaune);
 }

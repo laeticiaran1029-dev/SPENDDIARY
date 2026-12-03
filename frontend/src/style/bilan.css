@@ -1,59 +1,151 @@
-.jours {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0 20px;
-  list-style: none;
+ion-content {
+  --background: #f7f6f1;
 }
 
-.jour {
-  display: grid;
-  grid-template-columns: 52px 1fr 96px;
+.tete-bilan {
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
-.jour.aujourdhui {
-  box-shadow: 0 0 0 2px var(--jaune), 0 2px 10px rgba(0, 0, 0, 0.08);
+.periode {
+  font-size: 14px;
+  color: #5c5c55;
 }
 
-.jour-nom {
-  font-size: 12px;
+.rubrique {
+  margin: 26px 20px 12px;
+  font-family: inherit;
+  font-size: 17px;
   font-weight: 600;
+  color: #5c5c55;
 }
 
-.jour-nom::first-letter {
-  text-transform: uppercase;
+.carte {
+  border-radius: 20px;
+  background: #ffffff;
 }
 
-.jour-barre {
-  height: 8px;
+.soldes {
+  display: flex;
+  gap: 12px;
+  padding: 0 20px;
+}
+
+.soldes .carte {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 16px;
+}
+
+.soldes .principale {
+  background: var(--jaune);
+}
+
+.soldes span {
+  display: block;
+  font-size: 13px;
+}
+
+.soldes strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.objectif {
+  margin: 20px 20px 0;
+  padding: 18px 20px 20px;
+}
+
+.ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.objectif h3 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--encre);
+}
+
+.modifier {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: #5c5c55;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.montants {
+  margin: 12px 0 10px;
+  font-size: 14px;
+  color: #5c5c55;
+}
+
+.montants strong {
+  font-size: 20px;
+  color: var(--encre);
+}
+
+.progression {
+  height: 10px;
   overflow: hidden;
   border-radius: 6px;
-  background: #f1f1f1;
+  background: #f0eee5;
 }
 
-.jour-remplissage {
+.progression div {
   height: 100%;
   border-radius: 6px;
-  background: var(--rose);
+  background: var(--orange);
 }
 
-.jour-montant {
-  font-size: 12px;
+.conseil {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #5c5c55;
+}
+
+.bouton-jaune {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--jaune);
+  color: var(--encre);
+  font: inherit;
+  font-size: 16px;
   font-weight: 700;
-  text-align: right;
-  white-space: nowrap;
+  cursor: pointer;
 }
 
-.jour-montant small {
-  display: block;
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--gris);
+.resume {
+  margin: 0 20px;
+  padding: 4px 20px;
 }
+
+.resume .ligne {
+  min-height: 56px;
+  border-bottom: 1px solid #eeece4;
+}
+
+.resume .ligne:last-child {
+  border-bottom: 0;
+}
+
+.resume strong {
+  font-size: 16px;
+  color: var(--encre);
+}
+
+.recu { color: #2757b8; }
+.depense { color: #b3204a; }
+.mis { color: #8a5a00; }

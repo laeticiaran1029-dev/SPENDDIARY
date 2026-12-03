@@ -3,6 +3,7 @@ export const COLLECTIONS = Object.freeze({
   depenses: 'depenses',
   epargnes: 'epargnes',
   reports: 'reports',
+  objectifs: 'objectifs',
 })
 
 function dateIso (date, champ) {

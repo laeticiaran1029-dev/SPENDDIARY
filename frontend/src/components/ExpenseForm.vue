@@ -79,6 +79,13 @@ const description = ref(props.depense?.description ?? '')
 
 const enCours = ref(false)
 const erreurs = ref({})
+// Chaque erreur disparaît dès que son champ est corrigé
+watch(montant, valeur => {
+  if (Number(valeur) > 0) delete erreurs.value.montant
+})
+watch(categorie, valeur => {
+  if (valeur) delete erreurs.value.categorie
+})
 
 // Si la prop 'depense' change (mode modification), on met à jour les champs
 watch(() => props.depense, (nouvelleDepense) => {

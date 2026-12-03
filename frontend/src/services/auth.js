@@ -1,15 +1,34 @@
+import { Capacitor } from '@capacitor/core'
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication'
 import {
   createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
+  indexedDBLocalPersistence,
+  initializeAuth,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
 } from 'firebase/auth'
 import { app } from './firebase.js'
 
-export const auth = getAuth(app)
+const estNatif = Capacitor.isNativePlatform()
+
+// Sur Android, getAuth() peut rester bloqué dans la WebView :
+// on initialise Auth avec une persistance IndexedDB.
+function creerAuth () {
+  if (!estNatif) return getAuth(app)
+  try {
+    return initializeAuth(app, { persistence: indexedDBLocalPersistence })
+  } catch {
+    // Auth déjà initialisé ailleurs : on récupère l'instance existante
+    return getAuth(app)
+  }
+}
+
+export const auth = creerAuth()
 
 export const connexionEmailMotDePasse = (email, motDePasse) =>
   signInWithEmailAndPassword(auth, email, motDePasse)
@@ -17,16 +36,46 @@ export const connexionEmailMotDePasse = (email, motDePasse) =>
 export const inscriptionEmailMotDePasse = (email, motDePasse) =>
   createUserWithEmailAndPassword(auth, email, motDePasse)
 
-// Ouvre la fenêtre Google. Sur un navigateur, la première connexion crée le compte.
-export const connexionGoogle = () => signInWithPopup(auth, new GoogleAuthProvider())
+// Sur Android : fenêtre Google native. Sur navigateur : pop-up Google.
+// La première connexion crée le compte.
+export async function connexionGoogle () {
+  if (!estNatif) {
+    return signInWithPopup(auth, new GoogleAuthProvider())
+  }
+
+  const resultat = await FirebaseAuthentication.signInWithGoogle()
+  const idToken = resultat.credential?.idToken
+  if (!idToken) {
+    throw { code: 'auth/popup-closed-by-user' }
+  }
+  const credential = GoogleAuthProvider.credential(idToken)
+  return signInWithCredential(auth, credential)
+}
 
 export const ecouterUtilisateur = (onChange, onError) =>
   onAuthStateChanged(auth, onChange, onError)
 
-export const deconnexion = () => signOut(auth)
+export async function deconnexion () {
+  // Sur Android, on déconnecte aussi le compte Google natif
+  // pour pouvoir choisir un autre compte à la prochaine connexion.
+  if (estNatif) {
+    try {
+      await FirebaseAuthentication.signOut()
+    } catch (error) {
+      console.warn('Déconnexion Google native impossible :', error)
+    }
+  }
+  return signOut(auth)
+}
 
 // Transforme une erreur Firebase en message clair pour l'utilisateur
 export function messageErreurAuth (error) {
+  // Annulation de la fenêtre Google native (Android)
+  const message = String(error?.message || '').toLowerCase()
+  if (message.includes('cancel') || message.includes('annul')) {
+    return 'Connexion Google annulée.'
+  }
+
   switch (error?.code) {
     case 'auth/invalid-credential':
     case 'auth/invalid-login-credentials':

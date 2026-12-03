@@ -1,38 +1,34 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonModal,
-  IonNote,
-  IonTitle,
-  IonToolbar,
+  IonButton, IonButtons, IonContent, IonHeader, IonModal, IonNote, IonTitle, IonToolbar,
 } from '@ionic/vue'
 import { iso } from '../services/calculs.js'
-import { ajouterDepenseControlee } from '../services/depensesControlees.js'
+import { ajouterDepenseControlee, modifierDepenseControlee } from '../services/depensesControlees.js'
 import ExpenseForm from '../components/ExpenseForm.vue'
 
-defineProps({
+const props = defineProps({
   ouvert: { type: Boolean, default: false },
+  // Dépense à modifier ; absente pour un ajout
+  depense: { type: Object, default: null },
 })
 
-const emit = defineEmits(['update:ouvert', 'ajoutee'])
+const emit = defineEmits(['update:ouvert', 'enregistree'])
 
 const erreur = ref('')
 
-// Brouillon vide : tant que le formulaire reçoit une dépense, il ne vide pas
-// ses champs. La saisie est donc conservée si la dépense est refusée.
+// Brouillon vide : le formulaire garde ainsi la saisie si la dépense est refusée
 const brouillon = { montant: '', categorie: '', date_depense: iso(new Date()), description: '' }
+const valeurs = computed(() => props.depense ?? brouillon)
 
-async function ajouter (saisie) {
+async function enregistrer (saisie) {
   erreur.value = ''
 
   try {
-    await ajouterDepenseControlee(saisie)
+    if (props.depense) await modifierDepenseControlee(props.depense, saisie)
+    else await ajouterDepenseControlee(saisie)
     emit('update:ouvert', false)
-    emit('ajoutee')
+    emit('enregistree')
   } catch (error) {
     erreur.value = error.message
   }
@@ -40,14 +36,10 @@ async function ajouter (saisie) {
 </script>
 
 <template>
-  <ion-modal
-    :is-open="ouvert"
-    @didPresent="erreur = ''"
-    @didDismiss="emit('update:ouvert', false)"
-  >
+  <ion-modal :is-open="ouvert" @didPresent="erreur = ''" @didDismiss="emit('update:ouvert', false)">
     <ion-header class="entete-modale">
       <ion-toolbar>
-        <ion-title>Nouvelle dépense</ion-title>
+        <ion-title>{{ depense ? 'Modifier la dépense' : 'Nouvelle dépense' }}</ion-title>
         <ion-buttons slot="end">
           <ion-button @click="emit('update:ouvert', false)">Fermer</ion-button>
         </ion-buttons>
@@ -55,7 +47,7 @@ async function ajouter (saisie) {
     </ion-header>
 
     <ion-content>
-      <ExpenseForm :depense="brouillon" @save="ajouter" />
+      <ExpenseForm :depense="valeurs" @save="enregistrer" />
       <ion-note v-if="erreur" color="danger" class="erreur-depense">{{ erreur }}</ion-note>
     </ion-content>
   </ion-modal>

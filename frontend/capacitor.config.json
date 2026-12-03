@@ -1,5 +1,11 @@
 {
   "appId": "com.spenddiary.app",
   "appName": "SpendDiary",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
 }
