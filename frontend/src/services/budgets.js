@@ -1,4 +1,4 @@
-import { getDoc, getDocs, increment, query, setDoc, where } from 'firebase/firestore'
+import { addDoc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore'
 import { COLLECTIONS, donneesBudget, idBudgetPourDate } from './dataModel.js'
 import { collectionDe, documentDe } from './espace.js'
 
@@ -11,16 +11,9 @@ export async function enregistrerBudget (date, montant) {
   )
 }
 
-// Ajoute de l'argent reçu au budget du jour. On peut en recevoir plusieurs fois
-// dans la journée : chaque somme s'additionne au budget déjà saisi.
+// Chaque somme reçue est enregistrée sur sa propre ligne
 export async function ajouterAuBudget (date, montant) {
-  const donnees = donneesBudget(date, montant)
-
-  await setDoc(
-    documentDe(COLLECTIONS.budgets, idBudgetPourDate(date)),
-    { date_budget: donnees.date_budget, montant: increment(donnees.montant) },
-    { merge: true },
-  )
+  await addDoc(collectionDe(COLLECTIONS.budgets), donneesBudget(date, montant))
 }
 
 export async function budgetDu (date) {

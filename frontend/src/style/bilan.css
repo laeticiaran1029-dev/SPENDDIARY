@@ -72,60 +72,6 @@ ion-content {
   color: var(--encre);
 }
 
-.modifier {
-  min-height: 44px;
-  border: 0;
-  background: none;
-  color: #5c5c55;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.montants {
-  margin: 12px 0 10px;
-  font-size: 14px;
-  color: #5c5c55;
-}
-
-.montants strong {
-  font-size: 20px;
-  color: var(--encre);
-}
-
-.progression {
-  height: 10px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #f0eee5;
-}
-
-.progression div {
-  height: 100%;
-  border-radius: 6px;
-  background: var(--orange);
-}
-
-.conseil {
-  margin: 12px 0 0;
-  font-size: 13px;
-  color: #5c5c55;
-}
-
-.bouton-jaune {
-  width: 100%;
-  min-height: 52px;
-  margin-top: 16px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--jaune);
-  color: var(--encre);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
 
 .resume {
   margin: 0 20px;
@@ -143,9 +89,71 @@ ion-content {
 
 .resume strong {
   font-size: 16px;
+}
+
+.recu { color: #1b7a43; }
+.depense { color: #c62828; }
+.mis { color: #8a5a00; }
+
+.bouton-contour,
+.bouton-jaune {
+  display: block;
+  min-height: 52px;
+  border-radius: 14px;
+  color: var(--encre);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bouton-contour {
+  width: 100%;
+  margin-top: 16px;
+  border: 2px solid var(--encre);
+  background: #ffffff;
+}
+
+.bouton-jaune {
+  width: calc(100% - 40px);
+  margin: 14px 20px 0;
+  border: 0;
+  background: var(--jaune);
+}
+
+.boutons button {
+  flex: 1;
+  min-height: 52px;
+  border-radius: 14px;
+  color: var(--encre);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bouton-contour {
+  border: 2px solid var(--encre);
+  background: #ffffff;
+}
+
+.bouton-jaune {
+  border: 0;
+  background: var(--jaune);
+}
+.objectif {
+  text-align: center;
+}
+
+.montant {
+  margin: 14px 0 0;
+  font-size: 32px;
+  font-weight: 800;
   color: var(--encre);
 }
 
-.recu { color: #2757b8; }
-.depense { color: #b3204a; }
-.mis { color: #8a5a00; }
+.cible {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #5c5c55;
+}

@@ -5,7 +5,7 @@ import {
   IonNote, IonPage, IonTitle, IonToolbar,
 } from '@ionic/vue'
 import { iso, semaine } from '../services/calculs.js'
-import { chargerCompte, enregistrerObjectif, epargner, objectifDeSemaine } from '../services/compte.js'
+import { chargerCompte, enregistrerObjectif, epargner, objectifDeSemaine, supprimerObjectif } from '../services/compte.js'
 import { ar } from '../services/formats.js'
 import { planSemaine } from '../services/plan.js'
 
@@ -72,6 +72,19 @@ async function valider () {
   }
 }
 
+async function supprimer () {
+  erreurSaisie.value = ''
+  envoi.value = true
+  try {
+    await supprimerObjectif(lundi)
+    fenetre.value = ''
+    await charger()
+  } catch (error) {
+    erreurSaisie.value = error.message
+  } finally {
+    envoi.value = false
+  }
+}
 onMounted(charger)
 </script>
 
@@ -98,41 +111,26 @@ onMounted(charger)
             <strong>{{ ar(compte.epargne) }}</strong>
           </div>
         </div>
-
         <section class="carte objectif">
-          <div class="ligne">
-            <h3>Objectif de la semaine</h3>
-            <button v-if="objectif" class="modifier" type="button" @click="ouvrir('objectif')">
-              Modifier
-            </button>
-          </div>
+          <h3>Objectif d’épargne</h3>
 
           <template v-if="objectif">
-            <div class="ligne montants">
-              <span><strong>{{ ar(plan.epargne) }}</strong> / {{ ar(objectif) }}</span>
-              <span>{{ plan.pourcentage }} %</span>
-            </div>
-            <div class="progression"><div :style="{ width: plan.pourcentage + '%' }"></div></div>
-            <p class="conseil">
-              {{ plan.manquant
-                ? plan.aujourdhui
-                  ? `À mettre de côté aujourd’hui : ${ar(plan.aujourdhui)}`
-                  : `Encore ${ar(plan.manquant)} à épargner cette semaine`
-                : 'Objectif atteint, bravo !' }}
-            </p>
-            <button class="bouton-jaune" type="button" @click="ouvrir('epargne')">+ Épargner</button>
+            <p class="montant">{{ ar(plan.epargne) }}</p>
+            <p class="cible">sur {{ ar(objectif) }}</p>
           </template>
+          <p v-else class="cible">Aucun objectif</p>
 
-          <template v-else>
-            <p class="conseil">Combien voulez-vous épargner cette semaine ?</p>
-            <button class="bouton-jaune" type="button" @click="ouvrir('objectif')">Fixer un objectif</button>
-          </template>
+          <button class="bouton-contour" type="button" @click="ouvrir('objectif')">
+            {{ objectif ? 'Modifier l’objectif' : 'Fixer un objectif' }}
+          </button>
         </section>
+
+        <button class="bouton-jaune" type="button" @click="ouvrir('epargne')">+ Épargner</button>
 
         <h2 class="rubrique">Cette semaine</h2>
         <div class="carte resume">
-          <div class="ligne recu"><span>Reçu</span><strong>{{ ar(cetteSemaine.recu) }}</strong></div>
-          <div class="ligne depense"><span>Dépensé</span><strong>{{ ar(cetteSemaine.depense) }}</strong></div>
+        <div class="ligne recu"><span>Reçu</span><strong>+ {{ ar(cetteSemaine.recu) }}</strong></div>
+          <div class="ligne depense"><span>Dépensé</span><strong>− {{ ar(cetteSemaine.depense) }}</strong></div>
           <div class="ligne mis"><span>Épargné</span><strong>{{ ar(plan.epargne) }}</strong></div>
         </div>
       </template>
@@ -141,7 +139,7 @@ onMounted(charger)
     <ion-modal :is-open="fenetre !== ''" @didDismiss="fenetre = ''">
       <ion-header class="entete-modale">
         <ion-toolbar>
-          <ion-title>{{ fenetre === 'objectif' ? 'Objectif de la semaine' : 'Épargner' }}</ion-title>
+        <ion-title>{{ fenetre === 'objectif' ? 'Objectif d’épargne' : 'Épargner' }}</ion-title>
           <ion-buttons slot="end">
             <ion-button @click="fenetre = ''">Fermer</ion-button>
           </ion-buttons>
@@ -159,6 +157,16 @@ onMounted(charger)
         </ion-item>
         <ion-note v-if="erreurSaisie" color="danger" class="erreur">{{ erreurSaisie }}</ion-note>
         <ion-button expand="block" :disabled="envoi" @click="valider">Valider</ion-button>
+                <ion-button
+          v-if="fenetre === 'objectif' && objectif"
+          expand="block"
+          fill="clear"
+          color="danger"
+          :disabled="envoi"
+          @click="supprimer"
+        >
+          Supprimer l’objectif
+        </ion-button>
       </ion-content>
     </ion-modal>
   </ion-page>

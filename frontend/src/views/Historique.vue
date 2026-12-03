@@ -1,14 +1,15 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import {
-  IonButton, IonButtons, IonContent, IonHeader, IonModal,
-  IonNote, IonPage, IonTitle, IonToolbar,
+  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem,
+  IonModal, IonNote, IonPage, IonTitle, IonToolbar, alertController,IonLabel, IonList,
 } from '@ionic/vue'
 import ExpenseForm from '../components/ExpenseForm.vue'
 import ExpenseHistory from '../components/ExpenseHistory.vue'
-import { chargerCompte } from '../services/compte.js'
+import { createOutline, trashOutline } from 'ionicons/icons'
+import { chargerCompte, modifierMouvement, supprimerMouvement } from '../services/compte.js'
 import { supprimerDepense } from '../services/depenses.js'
-import { ar, jourLong } from '../services/formats.js'
+import { ar } from '../services/formats.js'
 import { modifierDepenseControlee } from '../services/depensesControlees.js'
 
 const depenses = ref([])
@@ -74,6 +75,49 @@ async function supprimer (id) {
     erreur.value = 'Impossible de supprimer la dépense. Réessayez.'
   }
 }
+const ligneModifiee = ref(null)
+const montantModifie = ref('')
+
+function ouvrirLigne (ligne) {
+  erreurModif.value = ''
+  montantModifie.value = String(ligne.montant)
+  ligneModifiee.value = ligne
+}
+
+async function enregistrerLigne () {
+  erreurModif.value = ''
+  try {
+    await modifierMouvement(filtre.value, ligneModifiee.value, montantModifie.value)
+    ligneModifiee.value = null
+    await charger()
+  } catch (error) {
+    erreurModif.value = error.message
+  }
+}
+
+async function confirmerLigne (ligne) {
+  const type = filtre.value
+  const alerte = await alertController.create({
+    header: 'Confirmer',
+    message: 'Voulez-vous vraiment supprimer cette ligne ?',
+    buttons: [
+      { text: 'Annuler', role: 'cancel' },
+      {
+        text: 'Supprimer',
+        role: 'destructive',
+        handler: async () => {
+          try {
+            await supprimerMouvement(type, ligne)
+            await charger()
+          } catch (error) {
+            erreur.value = error.message
+          }
+        },
+      },
+    ],
+  })
+  await alerte.present()
+}
 
 onMounted(charger)
 </script>
@@ -106,14 +150,25 @@ onMounted(charger)
         @delete="supprimer"
       />
       <p v-else-if="!lignes.length" class="vide">Rien pour le moment.</p>
-      <ul v-else class="taches">
-        <li v-for="ligne in lignes" :key="ligne.cle" class="tache">
-          <span class="tache-texte">
-            <span class="tache-titre">{{ jourLong(ligne.date) }}</span>
-          </span>
-          <span class="tache-montant">{{ ar(ligne.montant) }}</span>
-        </li>
-      </ul>
+            <div v-else class="ion-padding">
+        <ion-list>
+          <ion-item v-for="ligne in lignes" :key="ligne.cle" class="ligne-depense">
+            <ion-label>
+              <h2>{{ filtre === 'recu' ? 'Argent reçu' : 'Épargne' }}</h2>
+              <p>{{ ligne.date }}</p>
+            </ion-label>
+
+            <strong slot="end" class="montant">{{ ar(ligne.montant) }}</strong>
+
+            <ion-button slot="end" fill="clear" color="primary" aria-label="Modifier" @click="ouvrirLigne(ligne)">
+              <ion-icon slot="icon-only" :icon="createOutline" />
+            </ion-button>
+            <ion-button slot="end" fill="clear" color="danger" aria-label="Supprimer" @click="confirmerLigne(ligne)">
+              <ion-icon slot="icon-only" :icon="trashOutline" />
+            </ion-button>
+          </ion-item>
+        </ion-list>
+      </div>
       <ion-note v-if="erreur" color="danger" class="erreur">{{ erreur }}</ion-note>
     </ion-content>
 
@@ -131,6 +186,23 @@ onMounted(charger)
         <ion-note v-if="erreurModif" color="danger" class="erreur-depense">
           {{ erreurModif }}
         </ion-note>
+      </ion-content>
+    </ion-modal>
+        <ion-modal :is-open="ligneModifiee !== null" @didDismiss="ligneModifiee = null">
+      <ion-header class="entete-modale">
+        <ion-toolbar>
+          <ion-title>Modifier le montant</ion-title>
+          <ion-buttons slot="end">
+            <ion-button @click="ligneModifiee = null">Fermer</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item class="champ" lines="none">
+          <ion-input v-model="montantModifie" label="Montant (Ar)" label-placement="floating" type="number" inputmode="numeric" />
+        </ion-item>
+        <ion-note v-if="erreurModif" color="danger" class="erreur">{{ erreurModif }}</ion-note>
+        <ion-button expand="block" @click="enregistrerLigne">Enregistrer</ion-button>
       </ion-content>
     </ion-modal>
   </ion-page>
