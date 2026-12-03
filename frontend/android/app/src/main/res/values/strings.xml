@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SpendDiary</string>
+    <string name="title_activity_main">SpendDiary</string>
+    <string name="package_name">com.spenddiary.app</string>
+    <string name="custom_url_scheme">com.spenddiary.app</string>
+</resources>

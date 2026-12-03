@@ -6,7 +6,7 @@ import {
 } from '@ionic/vue'
 import ExpenseForm from '../components/ExpenseForm.vue'
 import ExpenseHistory from '../components/ExpenseHistory.vue'
-import { createOutline, trashOutline } from 'ionicons/icons'
+import { createOutline, returnUpBackOutline, trashOutline } from 'ionicons/icons'
 import { chargerCompte, modifierMouvement, supprimerMouvement } from '../services/compte.js'
 import { supprimerDepense } from '../services/depenses.js'
 import { ar } from '../services/formats.js'
@@ -97,14 +97,17 @@ async function enregistrerLigne () {
 
 async function confirmerLigne (ligne) {
   const type = filtre.value
+  const retour = type === 'epargne'
   const alerte = await alertController.create({
-    header: 'Confirmer',
-    message: 'Voulez-vous vraiment supprimer cette ligne ?',
+    header: retour ? 'Retour au solde' : 'Confirmer',
+    message: retour
+      ? `Remettre ${ar(ligne.montant)} dans votre solde disponible ?`
+      : 'Voulez-vous vraiment supprimer cette ligne ?',
     buttons: [
       { text: 'Annuler', role: 'cancel' },
       {
-        text: 'Supprimer',
-        role: 'destructive',
+        text: retour ? 'Remettre' : 'Supprimer',
+        role: retour ? 'confirm' : 'destructive',
         handler: async () => {
           try {
             await supprimerMouvement(type, ligne)
@@ -159,12 +162,23 @@ onMounted(charger)
             </ion-label>
 
             <strong slot="end" class="montant">{{ ar(ligne.montant) }}</strong>
-
-            <ion-button slot="end" fill="clear" color="primary" aria-label="Modifier" @click="ouvrirLigne(ligne)">
+            <ion-button
+              slot="end"
+              fill="clear"
+              color="primary"
+              aria-label="Modifier"
+              @click="ouvrirLigne(ligne)"
+            >
               <ion-icon slot="icon-only" :icon="createOutline" />
             </ion-button>
-            <ion-button slot="end" fill="clear" color="danger" aria-label="Supprimer" @click="confirmerLigne(ligne)">
-              <ion-icon slot="icon-only" :icon="trashOutline" />
+            <ion-button
+              slot="end"
+              fill="clear"
+              :color="filtre === 'epargne' ? 'success' : 'danger'"
+              :aria-label="filtre === 'epargne' ? 'Remettre dans le solde' : 'Supprimer'"
+              @click="confirmerLigne(ligne)"
+            >
+              <ion-icon slot="icon-only" :icon="filtre === 'epargne' ? returnUpBackOutline : trashOutline" />
             </ion-button>
           </ion-item>
         </ion-list>

@@ -5,7 +5,7 @@ import {
   IonNote, IonPage, IonTitle, IonToolbar,
 } from '@ionic/vue'
 import { iso, semaine } from '../services/calculs.js'
-import { chargerCompte, enregistrerObjectif, epargner, objectifDeSemaine, supprimerObjectif } from '../services/compte.js'
+import { chargerCompte, enregistrerObjectif, epargner, objectifDeSemaine, retirerEpargne, supprimerObjectif } from '../services/compte.js'
 import { ar } from '../services/formats.js'
 import { planSemaine } from '../services/plan.js'
 
@@ -49,9 +49,9 @@ async function charger () {
 }
 
 function ouvrir (nom) {
-  const conseil = nom === 'objectif'
-    ? objectif.value
-    : Math.min(plan.value.aujourdhui, Math.max(compte.value.reste, 0))
+  let conseil = 0
+  if (nom === 'objectif') conseil = objectif.value
+  if (nom === 'epargne') conseil = Math.min(plan.value.aujourdhui, Math.max(compte.value.reste, 0))
   saisie.value = conseil > 0 ? String(conseil) : ''
   erreurSaisie.value = ''
   fenetre.value = nom
@@ -62,6 +62,7 @@ async function valider () {
   envoi.value = true
   try {
     if (fenetre.value === 'objectif') await enregistrerObjectif(lundi, saisie.value)
+       else if (fenetre.value === 'retrait') await retirerEpargne(saisie.value)
     else await epargner(saisie.value, aujourdhui)
     fenetre.value = ''
     await charger()
@@ -101,6 +102,10 @@ onMounted(charger)
 
             <template v-if="compte">
         <h2 class="rubrique">Mon argent</h2>
+        <div class="carte total">
+          <span>Total de mon argent</span>
+          <strong>{{ ar(compte.reste + compte.epargne) }}</strong>
+        </div>
         <div class="soldes">
           <div class="carte principale">
             <span>Disponible</span>
@@ -126,6 +131,14 @@ onMounted(charger)
         </section>
 
         <button class="bouton-jaune" type="button" @click="ouvrir('epargne')">+ Épargner</button>
+                <button
+          v-if="compte.epargne > 0"
+          class="bouton-retirer"
+          type="button"
+          @click="ouvrir('retrait')"
+        >
+          Retirer de l’épargne
+        </button>
 
         <h2 class="rubrique">Cette semaine</h2>
         <div class="carte resume">
@@ -139,9 +152,9 @@ onMounted(charger)
     <ion-modal :is-open="fenetre !== ''" @didDismiss="fenetre = ''">
       <ion-header class="entete-modale">
         <ion-toolbar>
-        <ion-title>{{ fenetre === 'objectif' ? 'Objectif d’épargne' : 'Épargner' }}</ion-title>
+    <ion-title>{{ { objectif: 'Objectif d’épargne', epargne: 'Épargner', retrait: 'Retirer de l’épargne' }[fenetre] }}</ion-title>
           <ion-buttons slot="end">
-            <ion-button @click="fenetre = ''">Fermer</ion-button>
+          <ion-button @click="fenetre = ''">Fermer</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
@@ -157,7 +170,7 @@ onMounted(charger)
         </ion-item>
         <ion-note v-if="erreurSaisie" color="danger" class="erreur">{{ erreurSaisie }}</ion-note>
         <ion-button expand="block" :disabled="envoi" @click="valider">Valider</ion-button>
-                <ion-button
+        <ion-button
           v-if="fenetre === 'objectif' && objectif"
           expand="block"
           fill="clear"

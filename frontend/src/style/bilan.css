@@ -157,3 +157,35 @@ ion-content {
   font-size: 14px;
   color: #5c5c55;
 }
+
+.total {
+  margin: 0 20px 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.total span {
+  display: block;
+  font-size: 13px;
+  color: #5c5c55;
+}
+
+.total strong {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.bouton-retirer {
+  display: block;
+  width: calc(100% - 40px);
+  min-height: 48px;
+  margin: 10px 20px 0;
+  border: 2px solid var(--encre);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--encre);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
