@@ -112,18 +112,10 @@ async function deconnecter () {
   <main v-else class="connexion">
     <header class="hero">
       <img class="logo" :src="logo" alt="SpendDiary" width="640" height="415">
-      <p class="accroche">Votre carnet de dépenses, simple et sous contrôle.</p>
     </header>
 
     <section class="carte" aria-labelledby="auth-title">
-      <h1 id="auth-title">{{ inscription ? 'Inscription' : 'Connexion' }}</h1>
-      <p class="description">
-        {{
-          inscription
-            ? 'Crée ton compte SpendDiary en quelques secondes.'
-            : 'Connecte-toi avec ton compte SpendDiary.'
-        }}
-      </p>
+      <h1 id="auth-title">{{ inscription ? 'Créer un compte' : 'Connexion' }}</h1>
 
       <p v-if="chargement" class="statut" role="status">Vérification de la session...</p>
 
@@ -158,6 +150,8 @@ async function deconnecter () {
             >
           </template>
 
+          <p v-if="erreur" class="erreur" role="alert">{{ erreur }}</p>
+
           <button class="bouton" type="submit" :disabled="envoi">
             {{
               envoi
@@ -188,8 +182,6 @@ async function deconnecter () {
           </button>
         </p>
       </template>
-
-      <p v-if="erreur" class="erreur" role="alert">{{ erreur }}</p>
     </section>
   </main>
 </template>
