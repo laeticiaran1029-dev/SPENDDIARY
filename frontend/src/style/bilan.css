@@ -1,5 +1,5 @@
 ion-content {
-  --background: #f7f6f1;
+  --background: #faf8f1;
 }
 
 .tete-bilan {
@@ -7,54 +7,72 @@ ion-content {
 }
 
 .periode {
-  font-size: 14px;
-  color: #5c5c55;
-}
-
-.rubrique {
-  margin: 26px 20px 12px;
-  font-family: inherit;
-  font-size: 17px;
-  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
   color: #5c5c55;
 }
 
 .carte {
-  border-radius: 20px;
+  border-radius: 28px;
   background: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
 }
 
-.soldes {
+.argent {
+  margin: 20px 20px 0;
+  padding: 22px 20px 20px;
+  text-align: center;
+}
+
+.argent > span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b6b63;
+}
+
+.total {
+  display: block;
+  margin: 4px 0 18px;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.parts {
   display: flex;
-  gap: 12px;
-  padding: 0 20px;
+  gap: 10px;
+  text-align: left;
 }
 
-.soldes .carte {
+.part {
   flex: 1;
   min-width: 0;
-  padding: 18px 16px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #f3f1e8;
 }
 
-.soldes .principale {
-  background: var(--jaune);
+.part.disponible {
+  background: #fff1a8;
 }
 
-.soldes span {
+.part span {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5c5c55;
 }
 
-.soldes strong {
-  display: block;
-  margin-top: 6px;
-  font-size: 22px;
+.part strong {
+  font-size: 18px;
   font-weight: 800;
 }
 
 .objectif {
   margin: 20px 20px 0;
-  padding: 18px 20px 20px;
+  padding: 20px;
 }
 
 .ligne {
@@ -67,15 +85,135 @@ ion-content {
 .objectif h3 {
   margin: 0;
   font-family: inherit;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 800;
   color: var(--encre);
 }
 
+.crayon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f1e8;
+  color: var(--encre);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.suivi {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.anneau {
+  position: relative;
+  flex: none;
+  width: 112px;
+  height: 112px;
+}
+
+.anneau svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.anneau circle {
+  fill: none;
+  stroke-width: 11;
+}
+
+.anneau .fond {
+  stroke: #f3f1e8;
+}
+
+.anneau .avance {
+  stroke: var(--jaune);
+  stroke-linecap: round;
+}
+
+.anneau b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.montant {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--encre);
+}
+
+.cible {
+  margin: 2px 0 8px;
+  font-size: 14px;
+  color: #6b6b63;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #fff5cc;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7a5200;
+}
+
+.boutons {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.boutons button {
+  flex: 1;
+  min-height: 54px;
+  border: 0;
+  border-radius: 18px;
+  color: var(--encre);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bouton-jaune {
+  background: var(--jaune);
+}
+
+.bouton-gris {
+  background: #f3f1e8;
+}
+
+.boutons button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Cette semaine (inchangé) */
+.rubrique {
+  margin: 26px 20px 12px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  color: #5c5c55;
+}
 
 .resume {
   margin: 0 20px;
   padding: 4px 20px;
+  border-radius: 20px;
+  box-shadow: none;
 }
 
 .resume .ligne {
@@ -94,98 +232,3 @@ ion-content {
 .recu { color: #1b7a43; }
 .depense { color: #c62828; }
 .mis { color: #8a5a00; }
-
-.bouton-contour,
-.bouton-jaune {
-  display: block;
-  min-height: 52px;
-  border-radius: 14px;
-  color: var(--encre);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.bouton-contour {
-  width: 100%;
-  margin-top: 16px;
-  border: 2px solid var(--encre);
-  background: #ffffff;
-}
-
-.bouton-jaune {
-  width: calc(100% - 40px);
-  margin: 14px 20px 0;
-  border: 0;
-  background: var(--jaune);
-}
-
-.boutons button {
-  flex: 1;
-  min-height: 52px;
-  border-radius: 14px;
-  color: var(--encre);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.bouton-contour {
-  border: 2px solid var(--encre);
-  background: #ffffff;
-}
-
-.bouton-jaune {
-  border: 0;
-  background: var(--jaune);
-}
-.objectif {
-  text-align: center;
-}
-
-.montant {
-  margin: 14px 0 0;
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--encre);
-}
-
-.cible {
-  margin: 4px 0 0;
-  font-size: 14px;
-  color: #5c5c55;
-}
-
-.total {
-  margin: 0 20px 12px;
-  padding: 16px;
-  text-align: center;
-}
-
-.total span {
-  display: block;
-  font-size: 13px;
-  color: #5c5c55;
-}
-
-.total strong {
-  font-size: 28px;
-  font-weight: 800;
-}
-
-.bouton-retirer {
-  display: block;
-  width: calc(100% - 40px);
-  min-height: 48px;
-  margin: 10px 20px 0;
-  border: 2px solid var(--encre);
-  border-radius: 14px;
-  background: transparent;
-  color: var(--encre);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}

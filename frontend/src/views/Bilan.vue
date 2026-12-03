@@ -1,9 +1,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import {
-  IonButton, IonButtons, IonContent, IonHeader, IonInput, IonItem, IonModal,
+  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonModal,
   IonNote, IonPage, IonTitle, IonToolbar,
 } from '@ionic/vue'
+import { createOutline } from 'ionicons/icons'
 import { iso, semaine } from '../services/calculs.js'
 import { chargerCompte, enregistrerObjectif, epargner, objectifDeSemaine, retirerEpargne, supprimerObjectif } from '../services/compte.js'
 import { ar } from '../services/formats.js'
@@ -100,45 +101,68 @@ onMounted(charger)
       <p v-if="!compte && !erreur" class="message">Chargement...</p>
       <ion-note v-if="erreur" color="danger" class="erreur">{{ erreur }}</ion-note>
 
-            <template v-if="compte">
-        <h2 class="rubrique">Mon argent</h2>
-        <div class="carte total">
-          <span>Total de mon argent</span>
-          <strong>{{ ar(compte.reste + compte.epargne) }}</strong>
-        </div>
-        <div class="soldes">
-          <div class="carte principale">
-            <span>Disponible</span>
-            <strong>{{ ar(compte.reste) }}</strong>
+  <template v-if="compte">
+                <section class="carte argent">
+          <span>Mon argent</span>
+          <strong class="total">{{ ar(compte.reste + compte.epargne) }}</strong>
+          <div class="parts">
+            <div class="part disponible">
+              <span>Disponible</span>
+              <strong>{{ ar(compte.reste) }}</strong>
+            </div>
+            <div class="part">
+              <span>Épargné</span>
+              <strong>{{ ar(compte.epargne) }}</strong>
+            </div>
           </div>
-          <div class="carte">
-            <span>Épargne totale</span>
-            <strong>{{ ar(compte.epargne) }}</strong>
-          </div>
-        </div>
-        <section class="carte objectif">
-          <h3>Objectif d’épargne</h3>
-
-          <template v-if="objectif">
-            <p class="montant">{{ ar(plan.epargne) }}</p>
-            <p class="cible">sur {{ ar(objectif) }}</p>
-          </template>
-          <p v-else class="cible">Aucun objectif</p>
-
-          <button class="bouton-contour" type="button" @click="ouvrir('objectif')">
-            {{ objectif ? 'Modifier l’objectif' : 'Fixer un objectif' }}
-          </button>
         </section>
 
-        <button class="bouton-jaune" type="button" @click="ouvrir('epargne')">+ Épargner</button>
-                <button
-          v-if="compte.epargne > 0"
-          class="bouton-retirer"
-          type="button"
-          @click="ouvrir('retrait')"
-        >
-          Retirer de l’épargne
-        </button>
+        <section class="carte objectif">
+          <div class="ligne">
+            <h3>Objectif d’épargne</h3>
+            <button class="crayon" type="button" aria-label="Modifier l’objectif" @click="ouvrir('objectif')">
+              <ion-icon :icon="createOutline" />
+            </button>
+          </div>
+
+          <div v-if="objectif" class="suivi">
+            <div class="anneau">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="fond" cx="50" cy="50" r="42" />
+                <circle
+                  v-if="plan.pourcentage > 0"
+                  class="avance"
+                  cx="50"
+                  cy="50"
+                  r="42"
+                  pathLength="100"
+                  :stroke-dasharray="`${plan.pourcentage} 100`"
+                />
+              </svg>
+              <b>{{ plan.pourcentage }}%</b>
+            </div>
+            <div>
+              <p class="montant">{{ ar(plan.epargne) }}</p>
+              <p class="cible">sur {{ ar(objectif) }}</p>
+              <span class="badge">
+                {{ plan.manquant ? `✦ Plus que ${ar(plan.manquant)}` : '✦ Objectif atteint !' }}
+              </span>
+            </div>
+          </div>
+          <p v-else class="cible">Aucun objectif. Touchez le crayon pour en fixer un.</p>
+
+          <div class="boutons">
+            <button class="bouton-jaune" type="button" @click="ouvrir('epargne')">+ Épargner</button>
+            <button
+              class="bouton-gris"
+              type="button"
+              :disabled="compte.epargne <= 0"
+              @click="ouvrir('retrait')"
+            >
+              Retirer
+            </button>
+          </div>
+        </section>
 
         <h2 class="rubrique">Cette semaine</h2>
         <div class="carte resume">

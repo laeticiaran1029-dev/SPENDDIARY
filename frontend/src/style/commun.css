@@ -7,7 +7,7 @@
 }
 
 ion-content {
-  --background: #ffffff;
+  --background: #faf8f1;
   --padding-bottom: 110px;
   text-align: left;
 }
@@ -249,4 +249,17 @@ ion-item.ligne-depense ion-label p {
 
 ion-item.ligne-depense ion-button.ion-color-primary {
   --ion-color-base: var(--orange);
+}
+
+/* Chaque ligne est une carte blanche arrondie, comme sur le Bilan */
+ion-content .ion-padding > ion-list {
+  padding: 0;
+  background: transparent;
+}
+
+ion-item.ligne-depense {
+  --background: #ffffff;
+  --border-radius: 18px;
+  --inner-border-width: 0;
+  margin-bottom: 10px;
 }

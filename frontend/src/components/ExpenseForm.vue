@@ -25,15 +25,17 @@
     </ion-note>
 
     <!-- Champ Date -->
+        <!-- Champ Date : fixée automatiquement, non modifiable -->
     <ion-item>
       <ion-input 
         label="Date" 
         label-placement="floating"
         type="date" 
         v-model="date"
+        disabled
       ></ion-input>
     </ion-item>
-
+    
     <!-- Champ Description -->
     <ion-item>
       <ion-textarea 
