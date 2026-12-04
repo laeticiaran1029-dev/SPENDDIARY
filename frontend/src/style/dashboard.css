@@ -1,56 +1,114 @@
-.lien-deconnexion {
-  padding: 6px;
+.haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 0;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.marque svg { width: 32px; height: 32px; }
+.marque b { color: #d9a400; }
+
+.bouton-sortie {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   border: 0;
-  background: none;
-  color: var(--gris);
-  font: inherit;
-  font-size: 12px;
-  text-decoration: underline;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
   cursor: pointer;
 }
 
+.bouton-sortie svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--encre);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bonjour {
+  padding: 20px 20px 0;
+  font-family: 'Nunito', sans-serif;
+}
+
+.bonjour p {
+  margin: 0;
+  color: #8a877c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.bonjour h1 {
+  margin: 2px 0 0;
+  color: #6b685e;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.bonjour h1 strong {
+  color: var(--encre);
+  font-weight: 800;
+}
+
 .solde {
-  margin: 20px 20px 0;
-  padding: 24px 20px;
-  border-radius: 28px;
+  margin: 18px 20px 0;
+  padding: 22px 20px;
+  border-radius: 24px;
   background: #ffffff;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
   text-align: center;
 }
 
-.solde span {
-  font-size: 14px;
-  font-weight: 600;
-  color: #6b6b63;
-}
+.solde span { font-size: 12px; font-weight: 600; color: #6b6b63; }
 
 .solde strong {
   display: block;
   margin-top: 4px;
-  font-size: clamp(26px, 9vw, 38px);
+  font-size: clamp(26px, 8vw, 34px);
   font-weight: 800;
   white-space: nowrap;
 }
 
 .actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   padding: 14px 20px 0;
 }
 
 .action {
   flex: 1;
-  min-height: 54px;
+  min-height: 46px;
   border: 0;
-  border-radius: 18px;
-  background: #f3f1e8;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
   color: var(--encre);
   font: inherit;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
 }
 
-.action.principale {
-  background: var(--jaune);
+.action.principale { background: var(--jaune); }
+
+.titre-section {
+  margin: 20px 20px 0;
+  font-size: 14px;
+  font-weight: 800;
 }

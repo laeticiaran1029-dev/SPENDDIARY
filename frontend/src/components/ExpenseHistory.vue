@@ -1,9 +1,12 @@
 <template>
   <div class="ion-padding">
-    
-    <div v-if="depenses.length === 0" class="ion-text-center ion-padding vide">
-      <p>Aucune depense pour le moment</p>
-    </div>
+    <div v-if="depenses.length === 0" class="vide">
+  <span class="vide-icone">
+    <ion-icon :icon="receiptOutline"></ion-icon>
+  </span>
+  <strong>Aucune dépense pour le moment</strong>
+  <p>Appuie sur « − Dépense » pour en ajouter une.</p>
+</div>
 
     <!-- Liste des dépenses -->
     <ion-list v-else>
@@ -34,7 +37,7 @@
 <script setup>
 import { computed } from 'vue'
 import { IonList, IonItem, IonLabel, IonButton, IonIcon, alertController } from '@ionic/vue'
-import { createOutline, trashOutline } from 'ionicons/icons'
+import { createOutline, trashOutline, receiptOutline } from 'ionicons/icons'
 
 // On reçoit la liste des depenses du parent (Maeva)
 const props = defineProps({
@@ -72,9 +75,24 @@ async function confirmerSuppression(id) {
 
 <style scoped>
 .vide {
-  color: var(--ion-color-medium);
-  font-style: italic;
+  padding: 22px 16px;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  text-align: center;
 }
+.vide-icone {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: #fff1a8;
+  font-size: 22px;
+}
+.vide strong { font-size: 13px; }
+.vide p { margin: 6px 0 0; font-size: 11px; color: #6b6b63; }
 .montant {
   font-size: 1.1rem;
   margin-right: 8px;

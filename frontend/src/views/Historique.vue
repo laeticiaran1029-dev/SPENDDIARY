@@ -30,11 +30,17 @@ const lignes = computed(() => {
   const { depenses, budgets, epargnes } = compte.value
 
   if (filtre.value === 'depenses') {
-    return depenses.map(d => ({
-      cle: d.id, date: d.date_depense, montant: d.montant, titre: d.categorie,
-      detail: d.description, signe: '−', ton: 'sortie', icone: arrowUpOutline,
-      type: 'depense', source: d,
-    }))
+    return [
+      ...depenses.map(d => ({
+        cle: d.id, date: d.date_depense, montant: d.montant, titre: d.categorie,
+        detail: d.description, signe: '−', ton: 'sortie', icone: arrowUpOutline,
+        type: 'depense', source: d,
+      })),
+      ...epargnes.filter(e => e.montant > 0).map(e => ({
+        cle: e.id, date: e.date_epargne, montant: e.montant, titre: 'Envoyé à l’épargne',
+        signe: '−', ton: 'mise', icone: walletOutline, type: 'depot',
+      })),
+    ]
   }
 
   if (filtre.value === 'recu') {

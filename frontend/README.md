@@ -9,6 +9,3 @@ Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://
 npm run build
 npx cap sync android`
 
-modifier objectif d epargne pas pour la semaine 
-dans historique budget , ca additionne juste l argent , fais comme celle de depense 
-separer le boutton de epargne et de fixer 

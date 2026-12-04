@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonModal,
-  IonNote, IonPage, IonTitle, IonToolbar,
+  IonNote, IonPage, IonTitle, IonToast, IonToolbar,
 } from '@ionic/vue'
 import { createOutline } from 'ionicons/icons'
 import { iso, semaine } from '../services/calculs.js'
@@ -35,6 +35,7 @@ const fenetre = ref('')
 const saisie = ref('')
 const erreurSaisie = ref('')
 const envoi = ref(false)
+const messageEnvoi = ref('')
 
 async function charger () {
   erreur.value = ''
@@ -63,8 +64,11 @@ async function valider () {
   envoi.value = true
   try {
     if (fenetre.value === 'objectif') await enregistrerObjectif(lundi, saisie.value)
-       else if (fenetre.value === 'retrait') await retirerEpargne(saisie.value)
-    else await epargner(saisie.value, aujourdhui)
+      else if (fenetre.value === 'retrait') await retirerEpargne(saisie.value)
+      else {
+      await epargner(saisie.value, aujourdhui)
+      messageEnvoi.value = 'Épargne envoyée'
+    }
     fenetre.value = ''
     await charger()
   } catch (error) {
@@ -206,6 +210,14 @@ onMounted(charger)
         </ion-button>
       </ion-content>
     </ion-modal>
+    <ion-toast
+      :is-open="messageEnvoi !== ''"
+      :message="messageEnvoi"
+      :duration="2000"
+      position="top"
+      color="success"
+      @didDismiss="messageEnvoi = ''"
+    />
   </ion-page>
 </template>
 
